@@ -1,0 +1,147 @@
+"""Scheduler: a state machine over a Plan (docs/SPEC.md section 4). Pure: no IO, no clock."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from .locks import LockTable
+from .models import Goal, GoalState, Outcome, Plan, PlanState, Release, RobotInfo
+
+if TYPE_CHECKING:
+    from .config import FleetConfig
+
+# goal kind -> list of alternatives; each alternative is the set of plan actions all required.
+_NEEDS: dict[str, list[set[str]]] = {
+    "on": [{"Pick", "Place"}],
+    "in": [{"Pick", "PutIn"}, {"Pick", "Place"}],
+    "open": [{"Open"}],
+    "close": [{"Close"}],
+    "go": [{"MoveTo"}],
+    "say": [{"Say"}],
+}
+_TERMINAL = (GoalState.DONE, GoalState.FAILED, GoalState.CANCELED)
+_ASSIGNED = (GoalState.RELEASED, GoalState.RUNNING, GoalState.DONE, GoalState.FAILED)
+
+
+class Scheduler:
+    def __init__(self, cfg: "FleetConfig") -> None:
+        self.cfg = cfg
+
+    # -- feasibility -------------------------------------------------------
+    def feasible_robots(self, goal: Goal, robots: dict[str, RobotInfo]) -> list[str]:
+        alts = _NEEDS.get(goal.type)
+        if alts is None:
+            return []                                   # unknown kind: infeasible
+        from .graph import footprint
+        places = footprint(goal, self.cfg).places
+        out = []
+        for rid in sorted(robots):
+            have = set(robots[rid].plan_actions)
+            if not any(alt <= have for alt in alts):
+                continue
+            if any(self.cfg.robot_key(p, rid) is None for p in places):
+                continue
+            out.append(rid)
+        return out
+
+    # -- transitions -------------------------------------------------------
+    def refresh(self, plan: Plan) -> None:
+        for node in plan.nodes.values():
+            if node.state == GoalState.PENDING and all(
+                    plan.nodes[a].state == GoalState.DONE for a in node.after):
+                node.state = GoalState.READY
+
+    def _count(self, plan: Plan, rid: str) -> int:
+        return sum(1 for n in plan.nodes.values() if n.robot == rid and n.state in _ASSIGNED)
+
+    def next_releases(self, plan: Plan, robots: dict[str, RobotInfo], idle: set[str],
+                      locks: LockTable) -> list[Release]:
+        if plan.state in (PlanState.STOPPED, PlanState.REFUSED, PlanState.UNDERSTANDING):
+            return []
+        self.refresh(plan)
+        free = set(idle) & set(robots)
+        exclusive = set(self.cfg.exclusive)
+        out: list[Release] = []
+        for gid in plan.order:
+            node = plan.nodes[gid]
+            if node.state != GoalState.READY or not free:
+                continue
+            cands = [r for r in self.feasible_robots(node.goal, robots) if r in free]
+            if not cands:
+                continue
+            need = [p for p in node.footprint_places if p in exclusive]
+            if not locks.try_acquire(gid, need):
+                continue
+            rid = min(cands, key=lambda r: (self._count(plan, r), r))
+            node.state = GoalState.RELEASED
+            node.robot = rid
+            node.attempt += 1
+            free.discard(rid)
+            out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt))
+        return out
+
+    def mark_started(self, plan: Plan, goal_id: str) -> None:
+        node = plan.nodes[goal_id]
+        if node.state == GoalState.RELEASED:
+            node.state = GoalState.RUNNING
+
+    def _cancel_dependents(self, plan: Plan, goal_id: str) -> list[str]:
+        dead = {goal_id}
+        changed = True
+        while changed:
+            changed = False
+            for gid in plan.order:
+                n = plan.nodes[gid]
+                if gid not in dead and any(a in dead for a in n.after):
+                    dead.add(gid)
+                    changed = True
+        dead.discard(goal_id)
+        return [g for g in plan.order if g in dead and plan.nodes[g].state in (GoalState.PENDING, GoalState.READY)]
+
+    def on_outcome(self, plan: Plan, goal_id: str, outcome: Outcome, locks: LockTable) -> list[str]:
+        node = plan.nodes[goal_id]
+        if node.state in _TERMINAL:
+            return []
+        locks.release(goal_id)
+        node.outcome = outcome
+        canceled: list[str] = []
+        if not outcome.started:
+            node.state = GoalState.READY
+            node.robot = None
+        elif outcome.status == "success":
+            node.state = GoalState.DONE
+        else:
+            node.state = GoalState.FAILED
+            victims = self._cancel_dependents(plan, goal_id)
+            if self.cfg.policy.on_fail == "stop_all":
+                victims = [g for g in plan.order if plan.nodes[g].state in (GoalState.PENDING, GoalState.READY)]
+            for g in victims:
+                plan.nodes[g].state = GoalState.CANCELED
+                canceled.append(g)
+        self.refresh(plan)
+        plan.state = self.plan_state(plan)
+        return canceled
+
+    def stop_all(self, plan: Plan, locks: LockTable) -> list[str]:
+        out = []
+        for gid in plan.order:
+            n = plan.nodes[gid]
+            if n.state not in _TERMINAL:
+                n.state = GoalState.CANCELED
+                out.append(gid)
+            locks.release(gid)
+        plan.state = PlanState.STOPPED
+        return out
+
+    def plan_state(self, plan: Plan) -> PlanState:
+        if plan.state in (PlanState.STOPPED, PlanState.REFUSED, PlanState.UNDERSTANDING):
+            return plan.state
+        states = [n.state for n in plan.nodes.values()]
+        if any(s not in _TERMINAL for s in states):
+            started = any(s in (GoalState.RELEASED, GoalState.RUNNING) or s in _TERMINAL for s in states)
+            if plan.state == PlanState.AWAITING_APPROVAL and not started:
+                return PlanState.AWAITING_APPROVAL
+            return PlanState.RUNNING
+        if all(s == GoalState.DONE for s in states):
+            return PlanState.DONE
+        return PlanState.FAILED
