@@ -1,0 +1,74 @@
+# robot_fleet: design and contracts (demo, v0.1)
+
+Status: DEMO. Decided by the owner (2026-11-21): two-tier design A (the manager decides WHO and WHEN with rules, no LLM; each robot decides HOW with its own planner and recovery), typed goals as the unit of dispatch, one robot understands the request and returns the goal list, no automatic reassignment of a started goal, stop in place, separate object memory per robot, `robot_fleet` imports only `robot_agent.contract`, robotapp rule 1 is extended to this API. Research and red-team notes: `docs/proposals/multi_robot_orchestration.md` in robot_agent (uncommitted there).
+
+## 1. Picture
+```
+ operator / dashboard (robotapp)
+          |  REST + WS  (this repo: robot_fleet.api)
+   +------v-------+   per robot: HTTP + WebSocket of robot_agent (the "spoke")
+   | fleet manager|-----------------------+------------------------+
+   +--------------+                       |                        |
+   registry, goal graph, scheduler,   Robot A (kcare_robot)   Robot B (kcare_robot)
+   locks, approval, stop-all          own ENV/map/memory       own ENV/map/memory
+```
+Two robots of the same skills, same real space, DIFFERENT maps: the manager never uses coordinates; it uses logical place names mapped to each robot's own ENV key.
+
+## 2. Data: `fleet.yaml` (declared, labelled)
+```yaml
+source: "owner, 2026-11-21"          # or: assumed: true      (no label: the file is refused)
+robots:
+  - id: a                             # unique, [a-z0-9_]+
+    url: http://127.0.0.1:8001        # the robot_agent HTTP base of that robot
+    real: false                       # default TRUE when absent
+  - id: b
+    url: http://127.0.0.1:8002
+    real: false
+places:                               # logical place -> each robot's own ENV key (may differ)
+  living_table: {a: "table@living room", b: "table@living room"}
+  kitchen_counter: {a: "counter@kitchen", b: "counter@kitchen"}
+exclusive: [living_table]             # logical places only one robot may use at a time
+policy:
+  on_fail: continue_independent       # | stop_all
+  approval: required                  # required | auto  (auto only allowed when every robot has real: false)
+  understand_with: first_idle         # | <robot id>
+```
+Loader: `robot_fleet.config.load(path) -> FleetConfig` (pydantic), validation errors name the field. `real` default true. `approval: auto` with any real robot is refused.
+
+## 3. Core models (`robot_fleet/models.py`: already written, do not change a field name without telling the owner)
+`Goal`, `GoalNode`, `Plan`, `Outcome`, `PlanState`, `GoalState`, `Release`. Goals are robot_agent's typed goals: `{type, object, from, to, ...}`; each gets a stable `goal_id` (`g1`, `g2`...).
+
+## 4. Pure logic (no IO, no clock): `robot_fleet/graph.py`, `scheduler.py`, `locks.py`
+- `footprint(goal, cfg) -> Footprint`: the logical resources a goal uses: `objects` (the object name), `places` (logical names of from/to found by reverse lookup in `cfg.places` for every robot; a place not in `cfg.places` is robot-private and conflicts with nothing), `containers` (an `in`/`open`/`close` target counts as a place).
+- `build_graph(goals, cfg, order_hints) -> dict[goal_id, set[goal_id]]` (`after` edges). Rule (conservative): goal j after goal i (i earlier in the list) when they share an object, or a place/container footprint, or `order_hints` says i precedes j. Otherwise independent. Order hints come from the understood goal list order ONLY when the request text contains an ordering word given in `cfg.order_words` (default empty: then ONLY resource sharing orders goals). A cycle is an error.
+- `Scheduler`: state machine over `Plan`: `ready()` goals = pending goals whose `after` are all `done`; `assign(goal, idle_robots)` picks the robot (feasibility: the robot's `plan_actions` cover `goals.missing_actions` rule; the goal's places exist in that robot's map: every logical place the goal uses maps to a key for that robot; then tie-break by fewest assigned goals, then robot id); `on_outcome(goal_id, Outcome)`; failure policy: failed goal -> its transitive dependents `canceled`; independent goals continue (`on_fail: continue_independent`) or all pending are `canceled` (`stop_all`); a goal in state `running` or `failed` is NEVER reassigned; a goal still `released` but never started (robot refused: `busy`) may be assigned again.
+- `LockTable`: exclusive logical places, held per goal from release to done/failed/canceled; `try_acquire(goal_id, resources)` all-or-nothing in a fixed order (sorted names) so two robots cannot deadlock; `release(goal_id)`; a lock held by a goal whose robot is `lost` (no heartbeat) is NOT released by time: only `operator_release(resource)` frees it. No clock in this class: the caller passes nothing time-based.
+Pure functions are unit-tested with plain data.
+
+## 5. The spoke (`robot_fleet/spoke.py`): what the manager calls on a robot
+Protocol `Spoke` (typing.Protocol, in `ports.py`; async):
+- `manifest() -> RobotInfo` : `GET {url}/robot/manifest` -> `{robot, version, plan_actions: [..], capabilities: {..}, places: [ENV keys], site}`.
+- `understand(text, lang) -> list[Goal]` : opens `WS {url}/ws/agent`, first message `{"prompt": text, "lang": lang, "options": {"goals_only": "1", "confirm_task": ...}}`; reads events until `done`; the goals are in the `understand` event (`goals`) and the `done` has `status: "understood"`. The robot may ASK the person (clarify events): the manager relays them to the operator (API `GET /fleet/requests/{id}` shows `question`, `POST .../answer`); in the demo no question is expected.
+- `run_goal(goal, ref) -> AsyncIterator[Event]` : opens `WS {url}/ws/agent`, first message `{"prompt": "<goal text>", "goals": [goal], "options": {"accept_goals": "1"}, "client_ref": {"plan_id","goal_id","attempt","hash"}, "busy": "refuse"}`; yields every event; the last is `done` `{status: success|failed|aborted, code?, msg?}`. If the robot answers `{"event": "refused", "reason": "busy"}` or the key was already seen, map: busy -> `Outcome(started=False)`; duplicate with same hash -> attach to the existing run (`GET /runs/{id}`) instead of starting a second one.
+- `cancel() -> CancelResult` : `POST {url}/agent/cancel` -> `{ok, cancelled, errors}`; `CancelResult.warning` is set when `ok` is false OR `cancelled` is empty while a goal was running there.
+- `status() -> dict` : `GET {url}/runs` (liveness: reachable and which run is active).
+- `FakeSpoke` (tests): scripted per robot: latency, outcomes per goal (success / failed with a code / hang / refuse busy), records calls, never opens a socket.
+Robot-side seams are built in robot_agent by another stream and documented in `robot_agent/docs/fleet_seams.md` (same field names as above): `GET /robot/manifest`, `WS /ws/agent` accepting `goals`, `client_ref`, `busy`, option `goals_only`, read-only `WS /ws/events`.
+
+## 6. Orchestrator and API (`robot_fleet/orchestrator.py`, `robot_fleet/api.py`)
+Orchestrator (asyncio, one task per released goal): for a request: pick the understanding robot (`understand_with`), get goals, build the plan (graph + assignment preview), state `awaiting_approval`; on approve: loop {scheduler.ready() x idle robots -> acquire locks -> `run_goal`}; on every `Outcome` update state, release locks, release dependents; liveness: a robot unreachable for `liveness_s` (default 10 s, ASSUMED) is `lost`: its running goal is `failed(code=lost)`, never reassigned; `stop_all()`: `cancel()` on EVERY robot in parallel (asyncio.gather, per-robot timeout 5 s), the plan state becomes `stopped`, running goals `canceled`, result lists each robot's CancelResult with warnings; a stop ALSO closes the approval (a stopped plan cannot continue; a new request is a new plan).
+REST (JSON; FastAPI; OpenAPI is the contract for robotapp):
+- `GET /fleet/robots` -> robots with `id, url, real, state (idle|busy|lost), active_goal, manifest summary`.
+- `POST /fleet/requests` `{text, lang?}` -> `{plan_id, state}`; understanding runs in the background; `GET /fleet/plans/{plan_id}` -> `{plan_id, text, state, goals: [{goal_id, goal, after, robot, state, outcome}], questions: [...], warnings: [...]}`.
+- `POST /fleet/plans/{plan_id}/approve` (body `{operator: "..."}`; refused with 409 unless state is `awaiting_approval`; refused when `approval: auto` is not allowed).
+- `POST /fleet/plans/{plan_id}/answer` `{text}` relays an answer to the robot that asked.
+- `POST /fleet/stop` -> stop-all result.
+- `POST /fleet/locks/{resource}/release` operator releases a lock held by a lost robot.
+- `WS /ws/fleet`: every plan/goal/robot event as JSON `{event, plan_id?, goal_id?, robot?, ...}`; reading it never starts anything.
+Reading never starts a plan: only `POST /fleet/requests` does.
+
+## 7. Demo (`demos/`)
+Two simulated kcare robots (kcare_sim, two containers or two houses), `fleet.yaml` for them, 10 tasks of 2 to 3 goals (parallel and sequential), run through the manager (two robots) and, for comparison, through one robot (the same manager with one robot): record per task: goals done / failed, wall time, which robot did which goal, locks waited, stop behaviour once. Results in `demos/results/`. Limits to state in the report: success is the robot's own claim (`done` status and its end check), not a simulator ground truth; two simulated houses are two separate worlds (no shared objects) unless the scene is shared.
+
+## 8. What is NOT in the demo
+Automatic reassignment, joint goals (two robots on one goal), hand-to-hand handover, collision avoidance between robots, a team gate in embodiplan, a dead-man timer on the robot, shared object memory, a rules allocator beyond feasibility + load.

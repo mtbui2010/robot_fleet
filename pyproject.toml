@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot_fleet"
+version = "0.1.0"
+description = "Fleet manager: gives typed goals to several robot_agent robots, in order, with shared-place locks, an approval gate and stop-all"
+requires-python = ">=3.10"
+dependencies = ["fastapi", "uvicorn", "httpx", "websockets", "pyyaml", "pydantic>=2", "robot_agent"]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio"]
+
+[tool.setuptools.packages.find]
+include = ["robot_fleet*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
