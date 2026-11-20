@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg = load(args.config)
     orch = Orchestrator(cfg, Registry(cfg), Scheduler(cfg), LockTable(), EventHub())
-    uvicorn.run(create_app(orch), host=args.host, port=args.port)
+    uvicorn.run(create_app(orch, args.config), host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

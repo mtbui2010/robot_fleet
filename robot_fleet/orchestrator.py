@@ -125,6 +125,32 @@ class Orchestrator:
             })
         return out
 
+    def robot_blockers(self, robot: str) -> list[str]:
+        """Why a robot cannot be removed now: goals RUNNING/RELEASED on it, locks held by goals that were on it."""
+        out: list[str] = []
+        for pid, plan in self.plans.items():
+            pl = _PlanLocks(self.locks, pid)
+            for gid, n in plan.nodes.items():
+                if n.robot != robot:
+                    continue
+                if n.state in (GoalState.RELEASED, GoalState.RUNNING):
+                    out.append(f"goal {pid}:{gid} is {n.state.value} on it")
+                if pl.held_by(gid):
+                    out.append(f"goal {pid}:{gid} holds the locks {sorted(pl.held_by(gid))}")
+        return out
+
+    async def robots_changed(self, change: str, robot: str) -> None:
+        """After the live cfg changed (change: added | edited | deleted): follow it, refresh manifests, tell the clients."""
+        self.registry.sync()
+        if any(r.id == robot for r in self.cfg.robots):
+            self._rstate.setdefault(robot, "idle")
+        else:
+            for d in (self._rstate, self._infos, self._last_ok, self._cooldown, self._active):
+                d.pop(robot, None)
+        await self.refresh_robots()
+        self._pub("robots_changed", change=change, id=robot, robots=self.robots_view())
+        self._wake.set()
+
     def _idle(self) -> set[str]:
         now = self.clock()
         return {r.id for r in self.cfg.robots

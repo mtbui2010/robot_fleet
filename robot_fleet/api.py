@@ -84,11 +84,14 @@ class Ok(BaseModel):
     ok: bool = True
 
 
-def create_app(orch: Orchestrator) -> FastAPI:
+def create_app(orch: Orchestrator, config_path: Optional[str] = None) -> FastAPI:
+    """config_path: the yaml the manager was started with; fleet edits are written back to it (None: memory only)."""
     app = FastAPI(title="robot_fleet", version="0.1.0")
     app.add_middleware(CORSMiddleware, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
                        allow_methods=["*"], allow_headers=["*"])
     app.state.orchestrator = orch
+    from .api_edit import add_edit_routes        # here: api_edit imports RobotOut from this module
+    add_edit_routes(app, orch, config_path)
 
     def plan_or_404(plan_id: str):
         plan = orch.plans.get(plan_id)
