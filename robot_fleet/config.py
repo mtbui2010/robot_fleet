@@ -33,6 +33,9 @@ class PolicyCfg(BaseModel):
     understand_with: str = "first_idle"
     liveness_s: float = 10.0     # ASSUMED (SPEC section 6)
     order_words: list[str] = []
+    # a goal that shares an OBJECT with an earlier goal runs on the robot that ran that goal. Needed when the robots' worlds are separate
+    # (two simulated houses: an object moved in one world is not moved in the other); in one shared real space it only saves a handover
+    sticky_chains: bool = True
 
 
 class FleetConfig(BaseModel):

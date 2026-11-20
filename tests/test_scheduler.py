@@ -162,3 +162,31 @@ def test_determinism():
         out = sch.next_releases(plan, robots("b", "a"), {"b", "a"}, locks)
         return [r.model_dump() for r in out]
     assert run() == run()
+
+
+def test_a_goal_sharing_an_object_runs_on_the_robot_of_its_predecessor_and_waits_for_it():
+    """Separate worlds (two simulated houses): the object's state lives in one robot's world, so the chain stays on that robot."""
+    cfg = make_cfg()
+    plan = build_plan("p", "t", [G("on", "cup", "desk", "sofa"), G("on", "cup", "sofa", "shelf")], cfg)
+    sch, locks, rob = Scheduler(cfg), LockTable(), robots("a", "b")
+    first = sch.next_releases(plan, rob, {"a", "b"}, locks)
+    assert [r.goal_id for r in first] == ["g1"]
+    robot_of_first = first[0].robot
+    sch.mark_started(plan, "g1")
+    sch.on_outcome(plan, "g1", Outcome(status="success"), locks)
+    other = ({"a", "b"} - {robot_of_first})
+    assert sch.next_releases(plan, rob, other, locks) == []                       # the other robot is idle: the chain still waits for its own robot
+    nxt = sch.next_releases(plan, rob, {robot_of_first}, locks)
+    assert [r.goal_id for r in nxt] == ["g2"] and nxt[0].robot == robot_of_first
+
+
+def test_sticky_chains_off_lets_any_idle_robot_take_the_next_goal():
+    cfg = make_cfg()
+    cfg.policy.sticky_chains = False
+    plan = build_plan("p", "t", [G("on", "cup", "desk", "sofa"), G("on", "cup", "sofa", "shelf")], cfg)
+    sch, locks, rob = Scheduler(cfg), LockTable(), robots("a", "b")
+    first = sch.next_releases(plan, rob, {"a", "b"}, locks)
+    sch.mark_started(plan, "g1")
+    sch.on_outcome(plan, "g1", Outcome(status="success"), locks)
+    other = {"a", "b"} - {first[0].robot}
+    assert [r.goal_id for r in sch.next_releases(plan, rob, other, locks)] == ["g2"]

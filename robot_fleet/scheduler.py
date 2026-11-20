@@ -67,6 +67,9 @@ class Scheduler:
             if node.state != GoalState.READY or not free:
                 continue
             cands = [r for r in self.feasible_robots(node.goal, robots) if r in free]
+            stick = self._sticky_robot(plan, node)
+            if stick is not None:
+                cands = [r for r in cands if r == stick]            # the robot that holds the object's state, or wait for it
             if not cands:
                 continue
             need = [p for p in node.footprint_places if p in exclusive]
@@ -79,6 +82,18 @@ class Scheduler:
             free.discard(rid)
             out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt))
         return out
+
+    def _sticky_robot(self, plan: Plan, node) -> "str | None":
+        """The robot of a predecessor that shares an object with `node` (policy sticky_chains), else None."""
+        if not getattr(self.cfg.policy, "sticky_chains", False):
+            return None
+        from .graph import footprint
+        mine = footprint(node.goal, self.cfg).objects
+        for a in node.after:
+            pa = plan.nodes[a]
+            if pa.robot and mine & footprint(pa.goal, self.cfg).objects:
+                return pa.robot
+        return None
 
     def mark_started(self, plan: Plan, goal_id: str) -> None:
         node = plan.nodes[goal_id]
