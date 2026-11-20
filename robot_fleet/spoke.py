@@ -12,6 +12,9 @@ import websockets
 from .models import CancelResult, Goal, RobotInfo
 
 _END = ("done", "refused")
+# the request-level planner of robot_agent that runs the AssistLoop (docs/fleet_seams.md): WITHOUT it the robot takes its default open-loop
+# path, which ignores `goals` and `goals_only` and EXECUTES the prompt, even for an understand-only call
+PLANNER = "sage"
 
 
 def _ws_url(base: str) -> str:
@@ -114,22 +117,24 @@ class HttpSpoke:
             await ws.close()
 
     async def understand(self, text: str, lang: str = "en") -> AsyncIterator[dict[str, Any]]:
-        first = {"prompt": text, "lang": lang, "options": {"goals_only": "1", "confirm_task": "0"}}
+        first = {"prompt": text, "lang": lang, "planner": PLANNER, "options": {"goals_only": "1", "confirm_task": "0"}}
         async for ev in self._stream(first):
             yield ev
 
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         g = goal.as_dict()
         first = {"prompt": " ".join(str(g.get(k)) for k in ("type", "object", "from", "to") if g.get(k)),
-                 "goals": [g], "options": {"accept_goals": "1"}, "client_ref": ref, "busy": "refuse"}
+                 "goals": [g], "planner": PLANNER, "options": {"accept_goals": "1"}, "client_ref": ref, "busy": "refuse"}
         self._running += 1
         try:
             async for ev in self._stream(first):
-                if ev.get("event") == "refused" and ev.get("reason") == "duplicate" and ev.get("run_id"):
-                    # same key and hash already seen: attach to the existing run instead of starting a second one
-                    async for e2 in self._attach(str(ev["run_id"])):
-                        yield e2
-                    return
+                if ev.get("event") == "duplicate" and ev.get("run_id"):
+                    # same key and hash already seen: never a second run. A run still going keeps streaming on this socket
+                    # (the robot sends run_attached and then the run's events); a run already over is read from GET /runs/{id}
+                    if ev.get("state") in ("done", "failed"):
+                        async for e2 in self._attach(str(ev["run_id"])):
+                            yield e2
+                        return
                 yield ev
         finally:
             self._running -= 1
@@ -142,8 +147,8 @@ class HttpSpoke:
             except Exception as e:
                 yield {"event": "done", "status": "failed", "code": "lost", "msg": str(e), "run_id": run_id}
                 return
-            st = d.get("status")
-            if st in ("success", "failed", "aborted"):
-                yield {"event": "done", "status": st, "code": d.get("code"), "msg": d.get("msg", ""), "run_id": run_id}
+            st = d.get("outcome") or d.get("status")
+            if d.get("state") in ("done", "failed") or st in ("success", "failed", "aborted"):
+                yield {"event": "done", "status": st or "failed", "code": d.get("code"), "msg": d.get("msg", ""), "run_id": run_id}
                 return
             await asyncio.sleep(0.5)

@@ -24,7 +24,11 @@ def _app():
 
     @app.get("/runs")
     def runs():
-        return {"runs": [{"run_id": "r9", "status": "running"}]}
+        return {"active": "r9", "runs": [{"run_id": "r9", "state": "running"}]}
+
+    @app.get("/runs/{run_id}")
+    def run(run_id: str):
+        return {"run_id": run_id, "state": "done", "outcome": "success"}
 
     @app.post("/agent/cancel")
     def cancel():
@@ -151,3 +155,33 @@ async def test_unreachable(dead_url):
     assert not r.ok and r.warning
     evs = await _all(sp.run_goal(G, REF))
     assert evs[0]["event"] == "refused" and evs[0]["reason"] == "unreachable"
+
+
+@pytest.mark.anyio
+async def test_both_calls_name_the_planner_that_runs_the_assist_loop(robot_url):
+    """Without planner 'sage' the robot takes its open-loop path, ignores goals and goals_only and EXECUTES the prompt."""
+    sp = HttpSpoke("a", robot_url)
+    STATE["script"] = [{"event": "done", "status": "understood", "goals": []}]
+    await _all(sp.understand("put the cup on the table"))
+    assert STATE["first"]["planner"] == "sage" and STATE["first"]["options"]["goals_only"] == "1"
+    STATE["script"] = [{"event": "done", "status": "success"}]
+    await _all(sp.run_goal(G, REF))
+    assert STATE["first"]["planner"] == "sage" and STATE["first"]["goals"][0]["type"] == "on"
+    assert STATE["first"]["client_ref"] == REF and STATE["first"]["busy"] == "refuse"
+
+
+@pytest.mark.anyio
+async def test_a_duplicate_of_a_finished_run_reads_its_outcome_without_a_second_run(robot_url):
+    sp = HttpSpoke("a", robot_url)
+    STATE["script"] = [{"event": "duplicate", "run_id": "r7", "state": "done"}]
+    evs = await _all(sp.run_goal(G, REF))
+    assert [e["event"] for e in evs] == ["attached", "done"] and evs[-1]["status"] == "success" and evs[-1]["run_id"] == "r7"
+
+
+@pytest.mark.anyio
+async def test_a_duplicate_of_a_running_run_keeps_streaming(robot_url):
+    sp = HttpSpoke("a", robot_url)
+    STATE["script"] = [{"event": "duplicate", "run_id": "r7", "state": "running"}, {"event": "run_attached", "run_id": "r7"},
+                       {"event": "done", "status": "success", "run_id": "r7"}]
+    evs = await _all(sp.run_goal(G, REF))
+    assert [e["event"] for e in evs] == ["duplicate", "run_attached", "done"]

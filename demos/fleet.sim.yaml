@@ -1,0 +1,26 @@
+# DRAFT for the two simulated kcare robots (see sim_setup.md). Two SEPARATE MuJoCo houses with the same layout.
+source: "owner, 2026-11-21; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json"
+robots:
+  - id: a
+    url: http://127.0.0.1:8001      # container kcare_sim, ROS domain 77 (its actuation is stuck, see sim_setup.md)
+    real: false
+  - id: b
+    url: http://127.0.0.1:8002      # container kcare_sim_b, ROS domain 78, host id sim_b
+    real: false
+places:                             # logical place -> ENV key of each robot (identical layout in both containers)
+  living_sofa:     {a: "sofa@living room",          b: "sofa@living room"}
+  living_side:     {a: "side table@living room",    b: "side table@living room"}
+  study_desk:      {a: "desk@study room",           b: "desk@study room"}
+  kitchen_drawer:  {a: "drawer@kitchen",            b: "drawer@kitchen"}
+  kitchen_counter: {a: "counter@kitchen",           b: "counter@kitchen"}
+  kitchen_shelf:   {a: "shelf@kitchen",             b: "shelf@kitchen"}
+  dining_table:    {a: "dining table@kitchen",      b: "dining table@kitchen"}
+  laundry_washer:  {a: "washer@laundry room",       b: "washer@laundry room"}
+  bedroom_chest:   {a: "chest@bedroom",             b: "chest@bedroom"}
+  bedroom_stool:   {a: "stool@bedroom",             b: "stool@bedroom"}
+  restroom_shelf:  {a: "shelf@restroom",            b: "shelf@restroom"}
+exclusive: [kitchen_counter, dining_table, kitchen_drawer, study_desk]
+policy:
+  on_fail: continue_independent
+  approval: auto                    # allowed: both robots are real: false (use required for a first look)
+  understand_with: first_idle
