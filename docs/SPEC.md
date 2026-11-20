@@ -127,3 +127,5 @@ class Orchestrator:
 # api.py: def create_app(orchestrator: Orchestrator) -> FastAPI   (routes of section 6); __main__.py: `python -m robot_fleet serve --config fleet.yaml --port 8100`
 ```
 Test runner: `/media/keti/workdir/data/homeloop_lora/venv-bench/bin/python -m pytest tests -q -p no:warnings` with `PYTHONPATH=/media/keti/workdir/remote_dir/robot_fleet:/home/keti/trung_workdir/ra_merge`.
+
+Async tests: mark them `@pytest.mark.anyio` (the `anyio_backend` fixture in tests/conftest.py gives asyncio); do NOT use pytest-asyncio (not installed in the shared venv; do not pip-install into shared venvs).

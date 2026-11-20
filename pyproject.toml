@@ -10,10 +10,10 @@ requires-python = ">=3.10"
 dependencies = ["fastapi", "uvicorn", "httpx", "websockets", "pyyaml", "pydantic>=2", "robot_agent"]
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-asyncio"]
+test = ["pytest", "anyio"]
 
 [tool.setuptools.packages.find]
 include = ["robot_fleet*"]
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
+# async tests use @pytest.mark.anyio with the asyncio backend (tests/conftest.py); pytest-asyncio is not installed in the shared venv
