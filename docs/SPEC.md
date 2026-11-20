@@ -72,3 +72,58 @@ Two simulated kcare robots (kcare_sim, two containers or two houses), `fleet.yam
 
 ## 8. What is NOT in the demo
 Automatic reassignment, joint goals (two robots on one goal), hand-to-hand handover, collision avoidance between robots, a team gate in embodiplan, a dead-man timer on the robot, shared object memory, a rules allocator beyond feasibility + load.
+
+## 9. Module signatures (the parallel streams code against these; keep them)
+```python
+# config.py (pydantic v2)
+class RobotCfg(BaseModel): id: str; url: str; real: bool = True
+class PolicyCfg(BaseModel): on_fail: Literal["continue_independent","stop_all"]="continue_independent"; approval: Literal["required","auto"]="required"; understand_with: str="first_idle"; liveness_s: float=10.0; order_words: list[str]=[]
+class FleetConfig(BaseModel): source: str|None; assumed: bool=False; robots: list[RobotCfg]; places: dict[str, dict[str,str]]={}; exclusive: list[str]=[]; policy: PolicyCfg=PolicyCfg()
+    def robot_key(self, logical: str, robot_id: str) -> str|None      # the robot's ENV key of a logical place
+    def logical_of(self, robot_id: str, key: str) -> str|None          # reverse lookup
+def load(path) -> FleetConfig                                           # raises ConfigError (names the field); no label -> ConfigError; approval auto with a real robot -> ConfigError
+# graph.py (pure)
+@dataclass(frozen=True) class Footprint: objects: frozenset[str]; places: frozenset[str]   # places are LOGICAL names
+def footprint(goal: Goal, cfg: FleetConfig) -> Footprint
+class GraphError(Exception)
+def build_plan(plan_id: str, text: str, goals: list[Goal], cfg: FleetConfig, order_hints: list[tuple[int,int]]|None=None, lang="en") -> Plan   # nodes g1..gN, after edges, state PENDING/READY for roots; raises GraphError on a cycle
+# locks.py (pure)
+class LockTable:
+    def try_acquire(self, goal_id: str, resources: Iterable[str]) -> bool      # all-or-nothing, sorted order
+    def release(self, goal_id: str) -> list[str]                                # resources freed
+    def holder(self, resource: str) -> str|None
+    def operator_release(self, resource: str) -> str|None                       # returns the goal id that held it
+    def held_by(self, goal_id: str) -> frozenset[str]
+# scheduler.py (pure)
+class Scheduler:
+    def __init__(self, cfg: FleetConfig)
+    def refresh(self, plan: Plan) -> None                                       # PENDING -> READY when every `after` is DONE
+    def next_releases(self, plan: Plan, robots: dict[str, RobotInfo], idle: set[str], locks: LockTable) -> list[Release]   # sets state RELEASED, node.robot, node.attempt+=1, takes the locks of the goal's exclusive logical places
+    def mark_started(self, plan: Plan, goal_id: str) -> None                    # RELEASED -> RUNNING
+    def on_outcome(self, plan: Plan, goal_id: str, outcome: Outcome, locks: LockTable) -> list[str]   # DONE/FAILED; frees locks; started=False -> back to READY (not RUNNING); on FAILED: dependents CANCELED (policy) -> returns the canceled ids
+    def stop_all(self, plan: Plan, locks: LockTable) -> list[str]               # RUNNING/RELEASED/READY/PENDING -> CANCELED, plan STOPPED, frees locks
+    def plan_state(self, plan: Plan) -> PlanState
+    def feasible_robots(self, goal: Goal, robots: dict[str, RobotInfo]) -> list[str]   # plan_actions cover the goal kind (see robot_agent goals.GOAL_KINDS needs: on=Pick+Place, in=Pick+(PutIn|Place), open=Open, close=Close, go=MoveTo) and every logical place the goal uses maps to a key for that robot
+# registry.py
+class Registry:
+    def __init__(self, cfg: FleetConfig, spokes: dict[str, Spoke] | None = None)    # None: HttpSpoke per robot
+    spokes: dict[str, Spoke]
+    async def refresh(self) -> dict[str, RobotInfo]                             # manifest of every robot; an unreachable robot is omitted and listed in .lost
+    lost: set[str]
+# fakes.py
+class FakeSpoke:  # implements ports.Spoke, no sockets
+    def __init__(self, robot_id, *, plan_actions=("MoveTo","Find","Pick","Place","PutIn","Open","Close"), places=(), outcomes: dict[str, Outcome]|None=None, latency=0.0, understand_goals: list[dict]|None=None, busy=False, hang=False)
+    calls: list[tuple]      # ("run_goal", goal_id, attempt) / ("cancel",) / ("understand", text)
+# orchestrator.py
+class Orchestrator:
+    def __init__(self, cfg, registry, scheduler, locks, sink: Sink, *, clock=time.monotonic)
+    plans: dict[str, Plan]
+    async def submit(self, text: str, lang: str = "en") -> str                  # plan_id; understanding in a background task
+    async def approve(self, plan_id: str, operator: str) -> None                # ApprovalError unless AWAITING_APPROVAL
+    async def answer(self, plan_id: str, text: str) -> None
+    async def stop_all(self) -> list[CancelResult]
+    async def wait(self, plan_id: str, timeout: float|None=None) -> Plan        # until a terminal state
+    def robots_view(self) -> list[dict]
+# api.py: def create_app(orchestrator: Orchestrator) -> FastAPI   (routes of section 6); __main__.py: `python -m robot_fleet serve --config fleet.yaml --port 8100`
+```
+Test runner: `/media/keti/workdir/data/homeloop_lora/venv-bench/bin/python -m pytest tests -q -p no:warnings` with `PYTHONPATH=/media/keti/workdir/remote_dir/robot_fleet:/home/keti/trung_workdir/ra_merge`.
