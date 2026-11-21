@@ -126,6 +126,15 @@ def create_app(orch: Orchestrator, config_path: Optional[str] = None) -> FastAPI
             raise HTTPException(409, str(e))
         return orch.plan_view(p)
 
+    @app.post("/fleet/plans/{plan_id}/reject", response_model=PlanOut)
+    async def reject(plan_id: str, body: ApproveIn) -> dict:
+        p = plan_or_404(plan_id)
+        try:
+            orch.reject(plan_id, body.operator)
+        except ApprovalError as e:
+            raise HTTPException(409, str(e))
+        return orch.plan_view(p)
+
     @app.post("/fleet/plans/{plan_id}/answer", response_model=Ok)
     async def answer(plan_id: str, body: AnswerIn) -> Ok:
         plan_or_404(plan_id)

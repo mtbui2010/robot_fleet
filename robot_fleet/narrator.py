@@ -1,0 +1,120 @@
+"""The narrator: turns manager events into `say` events, the fleet's one voice (docs/dialogue.md).
+
+What: for each manager event (plan_state, question, approved, goal_state, stop...) it may return `say` events
+      `{"event":"say","speaker":"fleet"|<robot id>,"text","plan_id","kind","lang"}` made by voice.py.
+Why: one voice for the room. A robot's own `say` lines are NOT forwarded unless policy.robot_voice is
+     `failures` (only its failures) or `all`; a forwarded line always names its robot. Default `off`.
+How to switch off: policy.fleet_voice=false (no `say` events at all); policy.robot_voice=off (the default).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable, Optional
+
+from . import voice
+
+PlanView = Callable[[str], Optional[dict]]        # plan_id -> plan view + "lang", or None
+_OK_END = ("success", "understood", "planned")
+
+
+class Narrator:
+    def __init__(self, cfg, plan: PlanView, cands: Callable[[str], dict[str, list[str]]]) -> None:
+        self.cfg = cfg
+        self._plan = plan
+        self._cands = cands                         # plan_id -> goal_id -> feasible robots
+        self._seen: set[tuple] = set()
+
+    # ---------------------------------------------------------------- helpers
+    def _say(self, speaker: str, kind: str, text: str, plan_id: Optional[str], lang: str) -> list[dict]:
+        if not text:
+            return []
+        return [{"event": "say", "speaker": speaker, "text": text, "plan_id": plan_id, "kind": kind, "lang": lang}]
+
+    def _once(self, *key: Any) -> bool:
+        if key in self._seen:
+            return False
+        self._seen.add(key)
+        return True
+
+    def _fleet(self, ev: dict, kind: str, view: Optional[dict] = None, **kw: Any) -> list[dict]:
+        pid = ev.get("plan_id")
+        view = view or (self._plan(pid) if pid else None) or {}
+        lang = view.get("lang", "en")
+        return self._say("fleet", kind, voice.say(kind, lang, **kw), pid, lang)
+
+    # ---------------------------------------------------------------- events
+    def on_event(self, ev: dict) -> list[dict]:
+        """`say` events for one manager event ([] when the fleet has nothing to say or the voice is off)."""
+        if not getattr(self.cfg.policy, "fleet_voice", True):
+            return []
+        fn = getattr(self, "_on_" + str(ev.get("event")), None)
+        return fn(ev) if fn else []
+
+    def _on_plan_state(self, ev: dict) -> list[dict]:
+        view = self._plan(ev["plan_id"]) or {}
+        st = ev.get("state")
+        if st == "understanding" and self._once("req", ev["plan_id"]):
+            return self._fleet(ev, "request", view, text=view.get("text", ""))
+        if st == "awaiting_approval":
+            return self._readback(ev, view)
+        if st == "refused":
+            return self._fleet(ev, "refused", view, why=" ".join(view.get("warnings") or [])[-200:])
+        if st in ("done", "failed"):
+            goals = view.get("goals") or []
+            done = sum(1 for g in goals if g.get("state") == "done")
+            kind = "plan_done" if st == "done" else "plan_failed"
+            return self._fleet(ev, kind, view, n=len(goals), done=done, failed=sum(1 for g in goals if g.get("state") == "failed"))
+        return []
+
+    def _readback(self, ev: dict, view: dict) -> list[dict]:
+        real = {r.id: r.real for r in self.cfg.robots}
+        text = voice.readback(view.get("goals") or [], self._cands(ev["plan_id"]), real, view.get("lang", "en"))
+        return self._say("fleet", "readback", text, ev["plan_id"], view.get("lang", "en"))
+
+    def _on_question(self, ev: dict) -> list[dict]:
+        return self._fleet(ev, "question", robot=ev.get("robot"), text=ev.get("text", ""))
+
+    def _on_answer(self, ev: dict) -> list[dict]:
+        if not ev.get("robot"):
+            return []
+        return self._fleet(ev, "answer_relayed" if ev.get("relayed") else "answer_dropped", robot=ev["robot"])
+
+    def _on_approved(self, ev: dict) -> list[dict]:
+        auto = ev.get("operator") == "auto"
+        return self._fleet(ev, "approved_auto" if auto else "approved", operator=ev.get("operator"))
+
+    def _on_rejected(self, ev: dict) -> list[dict]:
+        return self._fleet(ev, "rejected", plan_id=ev.get("plan_id"))
+
+    def _on_goal_state(self, ev: dict) -> list[dict]:
+        kind = {"running": "goal_started", "done": "goal_done", "failed": "goal_failed"}.get(ev.get("state"))
+        if kind is None or not self._once("goal", ev["plan_id"], ev["goal_id"], ev["state"]):
+            return []
+        view = self._plan(ev["plan_id"]) or {}
+        goal = next((g["goal"] for g in view.get("goals") or [] if g["goal_id"] == ev["goal_id"]), {})
+        return self._fleet(ev, kind, view, robot=ev.get("robot"), goal=voice.goal_phrase(goal, view.get("lang", "en")),
+                           why=voice.failure_reason(ev.get("outcome")))
+
+    def _on_stop(self, ev: dict) -> list[dict]:
+        out = self._fleet(ev, "stop")
+        moved = [r["robot"] for r in ev.get("results") or [] if r.get("cancelled")]
+        out += self._fleet(ev, "stop_cancelled", robots=", ".join(moved)) if moved else self._fleet(ev, "stop_idle")
+        for w in ev.get("warnings") or []:
+            out += self._fleet(ev, "stop_warning", warning=w)
+        return out
+
+    # ---------------------------------------------------------------- robot lines
+    def robot_line(self, plan_id: str, robot: str, ev: dict) -> list[dict]:
+        """A robot's own event may carry a line (`say` / `speak`). Forwarded only per policy.robot_voice, labelled with the robot."""
+        mode = getattr(self.cfg.policy, "robot_voice", "off")
+        if mode == "off" or not getattr(self.cfg.policy, "fleet_voice", True):
+            return []
+        kind, lang = ev.get("event"), (self._plan(plan_id) or {}).get("lang", "en")
+        line = str(ev.get("say") or ev.get("speak") or "")
+        failed = kind in ("error", "refused") or (kind == "done" and ev.get("status") not in _OK_END)
+        if failed:
+            why = line or str(ev.get("msg") or ev.get("reason") or "")      # no words from the robot: the fleet's goal_failed line says it
+            return self._say(robot, "robot_failure", voice.say("robot_failure", lang, robot=robot, text=why) if why else "", plan_id, lang)
+        if mode == "all" and line:
+            return self._say(robot, "robot_line", voice.say("robot_line", lang, robot=robot, text=line), plan_id, lang)
+        return []

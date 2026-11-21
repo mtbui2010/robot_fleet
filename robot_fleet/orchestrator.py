@@ -13,6 +13,7 @@ from typing import Any, Optional
 
 from .graph import build_plan
 from .models import CancelResult, Goal, GoalState, Outcome, Plan, PlanState, RobotInfo, Release
+from .narrator import Narrator
 from .ports import Sink
 
 TERMINAL = {PlanState.DONE, PlanState.FAILED, PlanState.STOPPED, PlanState.REFUSED}
@@ -75,10 +76,33 @@ class Orchestrator:
         self._liveness_task: Optional[asyncio.Task] = None
         self._pubstate: dict[str, PlanState] = {}
         self._n = 0
+        self.narrator = Narrator(cfg, self._voice_plan, self._voice_cands)
 
     # ---------------------------------------------------------------- events
     def _pub(self, event: str, **kw: Any) -> None:
         self.sink.publish({"event": event, **kw})
+        try:
+            lines = self.narrator.on_event({"event": event, **kw})
+        except Exception as e:  # noqa: BLE001 - the voice must never break the manager
+            lines = [{"event": "voice_error", "msg": f"{type(e).__name__}: {e}", "on": event}]
+        for line in lines:
+            self.sink.publish(line)
+
+    def _voice_plan(self, plan_id: str) -> Optional[dict]:
+        plan = self.plans.get(plan_id)
+        return {**self.plan_view(plan), "lang": plan.lang} if plan else None
+
+    def _voice_cands(self, plan_id: str) -> dict[str, list[str]]:
+        plan = self.plans.get(plan_id)
+        return {g: self.scheduler.feasible_robots(n.goal, self._infos) for g, n in plan.nodes.items()} if plan else {}
+
+    def _robot_says(self, plan_id: str, robot: str, ev: dict) -> None:
+        try:
+            lines = self.narrator.robot_line(plan_id, robot, ev)
+        except Exception:  # noqa: BLE001 - the voice must never break the manager
+            return
+        for line in lines:
+            self.sink.publish(line)
 
     def _set_plan_state(self, plan: Plan, state: PlanState) -> None:
         plan.state = state
@@ -196,6 +220,7 @@ class Orchestrator:
         self._asking[plan.plan_id] = rid
         async for ev in self.registry.spokes[rid].understand(plan.text, plan.lang):
             kind = ev.get("event")
+            self._robot_says(plan.plan_id, rid, ev)
             if kind == "understand":
                 goals = ev.get("goals") or []
             elif kind in ("clarify", "ask", "question") and goals:
@@ -261,9 +286,8 @@ class Orchestrator:
         self.answers.setdefault(plan_id, []).append(text)
         rid = self._asking.get(plan_id)
         fn = getattr(self.registry.spokes.get(rid), "answer", None) if rid else None
-        if fn is not None:
-            await fn(text)
-        self._pub("answer", plan_id=plan.plan_id, robot=rid, relayed=fn is not None)
+        relayed = bool(await fn(text)) if fn is not None else False     # a spoke answers True only when the robot took it
+        self._pub("answer", plan_id=plan.plan_id, robot=rid, relayed=relayed)
 
     # ---------------------------------------------------------------- approve / run
     async def approve(self, plan_id: str, operator: str) -> None:
@@ -276,6 +300,18 @@ class Orchestrator:
         self._drivers[plan_id] = asyncio.create_task(self._drive(plan))
         if self._liveness_task is None or self._liveness_task.done():
             self._liveness_task = asyncio.create_task(self._liveness())
+
+    def reject(self, plan_id: str, operator: str) -> None:
+        """The person says no to the read-back: the plan is dropped (stopped, every goal canceled, nothing had moved).
+        ApprovalError unless the plan is awaiting approval. A changed request is a NEW request."""
+        plan = self.plans[plan_id]
+        if plan.state != PlanState.AWAITING_APPROVAL:
+            raise ApprovalError(f"plan {plan_id} is {plan.state.value}, not awaiting approval")
+        before = {g: n.state for g, n in plan.nodes.items()}
+        self.scheduler.stop_all(plan, _PlanLocks(self.locks, plan_id))
+        self._sync_goal_events(plan, before)
+        self._set_plan_state(plan, PlanState.STOPPED)
+        self._pub("rejected", plan_id=plan_id, operator=operator)
 
     async def _drive(self, plan: Plan) -> None:
         sch = self.scheduler
@@ -323,6 +359,7 @@ class Orchestrator:
         try:
             async for ev in self.registry.spokes[rel.robot].run_goal(node.goal, ref):
                 kind = ev.get("event")
+                self._robot_says(plan.plan_id, rel.robot, ev)
                 if kind == "refused":
                     busy = ev.get("reason") == "busy"
                     outcome = Outcome(started=False, status="failed", code="busy" if busy else "refused",
