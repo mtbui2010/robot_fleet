@@ -12,6 +12,7 @@ import secrets
 import time
 from typing import Any, Optional
 
+from .assign_feed import AssignFeed
 from .graph import build_plan
 from .models import CancelResult, Goal, GoalState, Outcome, Plan, PlanState, RobotInfo, Release
 from .narrator import Narrator
@@ -85,6 +86,7 @@ class Orchestrator:
         # per-process token (without it a second run with the same ids was answered 'duplicate' or 'conflict' by the robot)
         self._token = secrets.token_hex(3)
         self.narrator = Narrator(cfg, self._voice_plan, self._voice_cands)
+        self.assign = AssignFeed(cfg)                              # measured history, estimates, scheduler facts (assign_feed.py)
 
     # ---------------------------------------------------------------- events
     def _pub(self, event: str, **kw: Any) -> None:
@@ -122,7 +124,7 @@ class Orchestrator:
     def _goal_event(self, plan: Plan, goal_id: str) -> None:
         n = plan.nodes[goal_id]
         self._pub("goal_state", plan_id=plan.plan_id, goal_id=goal_id, robot=n.robot, state=n.state.value,
-                  outcome=n.outcome.model_dump() if n.outcome else None)
+                  outcome=n.outcome.model_dump() if n.outcome else None, choice=n.choice.model_dump() if n.choice else None)
         self._changed.setdefault(plan.plan_id, asyncio.Event()).set()
 
     def _set_robot(self, robot: str, state: str) -> None:
@@ -152,7 +154,7 @@ class Orchestrator:
             out.append({
                 "id": r.id, "url": r.url, "real": r.real, "state": state,
                 "active_goal": f"{act[0]}:{act[1]}" if act else None,
-                "holding": self._holding.get(r.id),
+                "holding": self._holding.get(r.id), **self.assign.robot_view(r.id),
                 "manifest": ({"version": info.version, "plan_actions": list(info.plan_actions),
                               "places": list(info.places), "site": info.site} if info else None),
             })
@@ -180,6 +182,7 @@ class Orchestrator:
         else:
             for d in (self._rstate, self._infos, self._last_ok, self._cooldown, self._active, self._holding):
                 d.pop(robot, None)
+            self.assign.forget(robot)
         await self.refresh_robots()
         self._pub("robots_changed", change=change, id=robot, robots=self.robots_view())
         self._wake.set()
@@ -333,8 +336,10 @@ class Orchestrator:
                     await self.refresh_robots()
                 before = {g: n.state for g, n in plan.nodes.items()}
                 sch.refresh(plan)
+                now = self.clock()
+                kinds = {r: self.plans[p].nodes[g].goal.type for r, (p, g) in self._active.items()}
                 for rel in sch.next_releases(plan, self._infos, self._idle(), _PlanLocks(self.locks, plan.plan_id),
-                                             self._holding):
+                                             self._holding, self.assign.facts(now, kinds)):
                     self._start_goal(plan, rel)
                 self._sync_goal_events(plan, before)
                 if self._settle(plan):
@@ -358,6 +363,7 @@ class Orchestrator:
             plan.warnings.append(rel.warning)
         self._active[rel.robot] = (plan.plan_id, rel.goal_id)
         self._last_ok[rel.robot] = self.clock()
+        self.assign.started(rel.robot, self.clock())
         self._set_robot(rel.robot, "busy")
         self._goal_event(plan, rel.goal_id)
         self._goal_tasks[(plan.plan_id, rel.goal_id)] = asyncio.create_task(self._run_goal(plan, rel))
@@ -415,6 +421,7 @@ class Orchestrator:
         if self._stopping and ended_by_stop(outcome):
             node.outcome = outcome         # the operator's stop ended it: stop_all marks it canceled (stopped), not failed
             return
+        self.assign.finished(rel.robot, node.goal.type, outcome)
         before = {g: n.state for g, n in plan.nodes.items()}
         pl = _PlanLocks(self.locks, plan.plan_id)
         held = pl.held_by(rel.goal_id)
@@ -574,7 +581,8 @@ class Orchestrator:
             "plan_id": plan.plan_id, "text": plan.text, "state": plan.state.value,
             "goals": [{"goal_id": g, "goal": plan.nodes[g].goal.as_dict(), "after": list(plan.nodes[g].after),
                        "robot": plan.nodes[g].robot or prev.get(g), "state": plan.nodes[g].state.value,
-                       "outcome": plan.nodes[g].outcome.model_dump() if plan.nodes[g].outcome else None}
+                       "outcome": plan.nodes[g].outcome.model_dump() if plan.nodes[g].outcome else None,
+                       "choice": plan.nodes[g].choice.model_dump() if plan.nodes[g].choice else None}
                       for g in (plan.order or list(plan.nodes))],
             "questions": list(plan.questions), "warnings": list(plan.warnings), "approved_by": plan.approved_by,
         }

@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.websockets import WebSocketDisconnect
 
-from .models import CancelResult, Outcome
+from .models import CancelResult, Choice, Outcome
 from .orchestrator import ApprovalError, Orchestrator
 
 
@@ -32,6 +32,8 @@ class RobotOut(BaseModel):
     active_goal: Optional[str] = None            # "plan_id:goal_id"
     holding: Optional[str] = None                # what the robot's last goal left in its hand (None: nothing known)
     manifest: Optional[ManifestSummary] = None
+    est_s: dict[str, float] = Field(default_factory=dict)         # goal kind -> median measured seconds (history; successes only)
+    health: dict[str, dict[str, Any]] = Field(default_factory=dict)   # goal kind -> {state: neutral|ok|failing, failed_in_row, counted}
 
 
 class RequestIn(BaseModel):
@@ -51,6 +53,7 @@ class GoalOut(BaseModel):
     robot: Optional[str] = None                  # the robot that has it, or the understanding-time preview
     state: str
     outcome: Optional[Outcome] = None
+    choice: Optional[Choice] = None              # why this robot: first idle / earliest finish / avoided a failing robot
 
 
 class PlanOut(BaseModel):
@@ -104,6 +107,11 @@ def create_app(orch: Orchestrator, config_path: Optional[str] = None) -> FastAPI
     async def robots() -> list[dict]:
         await orch.refresh_robots()
         return orch.robots_view()
+
+    @app.get("/fleet/history")
+    async def history() -> dict:
+        """The measured outcomes behind estimates and robot health (read only)."""
+        return orch.assign.view()
 
     @app.post("/fleet/requests", response_model=RequestOut)
     async def submit(body: RequestIn) -> dict:
