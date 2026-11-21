@@ -59,12 +59,34 @@ async def one(cfg_path, text, timeout, stop_after=None):
     return out
 
 
+async def warmup(cfg_path, limit=420):
+    """After a restart a robot's LLM is not ready for a while ('Unknown LLM backend'): ask each robot to understand a trivial
+    request until it answers with goals (understanding moves nothing)."""
+    cfg = load(cfg_path); reg = Registry(cfg)
+    for rid, sp in reg.spokes.items():
+        t0 = time.monotonic(); ok = False
+        while time.monotonic() - t0 < limit and not ok:
+            async for ev in sp.understand("Go to the sofa in the living room."):
+                if ev.get("event") == "understand" and ev.get("goals"):
+                    ok = True
+                    break
+                if ev.get("event") in ("done", "error", "refused"):
+                    break
+            if not ok:
+                await asyncio.sleep(10)
+        print("warmup", rid, "ok" if ok else "NOT READY", round(time.monotonic() - t0), "s", flush=True)
+        await asyncio.sleep(3)
+
+
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--tasks", default=""); ap.add_argument("--timeout", type=float, default=900)
     ap.add_argument("--stop-test", action="store_true")
+    ap.add_argument("--warmup", action="store_true")
     a = ap.parse_args()
+    if a.warmup:
+        await warmup(a.config)
     tasks = json.load(open("demos/tasks.json"))
     if a.tasks:
         tasks = [t for t in tasks if t["id"] in a.tasks.split(",")]
