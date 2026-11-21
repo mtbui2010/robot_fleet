@@ -7,8 +7,8 @@ A person gives work; the fleet asks back, reads the plan back, asks for approval
 2. The understanding robot may ask: `question` event and `say question` ("Robot a asks: Which fruit?"). The person answers with `POST /fleet/plans/{id}/answer {text}`; `HttpSpoke.answer` sends `{"text": ...}` on the robot's understanding socket (the same way robotapp's chat answers a robot's question: an event into the run); `say answer_relayed`. No answer within `answer_timeout` (120 s) ends the understanding: the plan is `refused` (`unanswered`).
 3. The robot's own read-back ("Is that right?") is ignored; the fleet reads its plan back: `say readback` ("I plan to A on robot x and B on robot y in parallel, then C on robot x. Robot y is a real robot and will move for real. Shall I start?").
 4. `POST .../approve` -> `say approved`; or `POST .../reject` (the person says no) -> `say rejected`, and the person asks again (a new plan).
-5. `say goal_started` / `goal_done` / `goal_failed` (each with the robot id), then `plan_done` / `plan_failed`.
-6. `POST /fleet/stop` -> `say stop` and which robots stopped, plus a warning line for every failed cancel.
+5. `say goal_started` / `goal_done` / `goal_failed` (each with the robot id), then `plan_done` / `plan_failed`. A failed goal that leaves its robot holding something adds `robot_holding` (once); the scheduler gives new work to a robot that holds nothing first.
+6. `POST /fleet/stop` -> `say stop` and which robots stopped, a line for a robot that was still planning (`stop_planning`), a warning line for every failed cancel, then `goal_stopped` for each goal that was running and `plan_stopped` (finished / failed / stopped / not started).
 
 ## One voice
 Only the fleet speaks. A robot's own `say` lines are not forwarded (`policy.robot_voice: off`); `failures` forwards a robot's failure line and `all` every line, always labelled with the robot id. Reason: two robots talking in one room overlap. Wording: `robot_fleet/voice_packs/<lang>.json` (source-labelled data; add `ko.json` for another language, missing keys fall back to English). Off: `policy.fleet_voice: false`.

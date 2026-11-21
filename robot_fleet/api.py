@@ -30,6 +30,7 @@ class RobotOut(BaseModel):
     real: bool
     state: str                                   # idle | busy | lost
     active_goal: Optional[str] = None            # "plan_id:goal_id"
+    holding: Optional[str] = None                # what the robot's last goal left in its hand (None: nothing known)
     manifest: Optional[ManifestSummary] = None
 
 

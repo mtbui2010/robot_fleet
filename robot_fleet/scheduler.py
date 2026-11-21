@@ -23,6 +23,13 @@ _TERMINAL = (GoalState.DONE, GoalState.FAILED, GoalState.CANCELED)
 _ASSIGNED = (GoalState.RELEASED, GoalState.RUNNING, GoalState.DONE, GoalState.FAILED)
 
 
+def _holding_warning(goal_id: str, robot: str, held: dict[str, str]) -> str:
+    """The text of a release that had to go to a robot that still holds something ('' when it holds nothing)."""
+    if robot not in held:
+        return ""
+    return f"{goal_id}: robot {robot} still holds {held[robot]} from an earlier goal and no other feasible robot was free"
+
+
 class Scheduler:
     def __init__(self, cfg: "FleetConfig") -> None:
         self.cfg = cfg
@@ -55,11 +62,13 @@ class Scheduler:
         return sum(1 for n in plan.nodes.values() if n.robot == rid and n.state in _ASSIGNED)
 
     def next_releases(self, plan: Plan, robots: dict[str, RobotInfo], idle: set[str],
-                      locks: LockTable) -> list[Release]:
+                      locks: LockTable, holding: "dict[str, str] | None" = None) -> list[Release]:
+        """holding: robot -> the object it still holds after an earlier goal; such a robot is chosen last (None: nobody holds)."""
         if plan.state in (PlanState.STOPPED, PlanState.REFUSED, PlanState.UNDERSTANDING):
             return []
         self.refresh(plan)
         free = set(idle) & set(robots)
+        held = holding or {}
         exclusive = set(self.cfg.exclusive)
         out: list[Release] = []
         for gid in plan.order:
@@ -75,12 +84,13 @@ class Scheduler:
             need = [p for p in node.footprint_places if p in exclusive]
             if not locks.try_acquire(gid, need):
                 continue
-            rid = min(cands, key=lambda r: (self._count(plan, r), r))
+            rid = min(cands, key=lambda r: (r in held, self._count(plan, r), r))     # a robot that holds nothing first
             node.state = GoalState.RELEASED
             node.robot = rid
             node.attempt += 1
             free.discard(rid)
-            out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt))
+            out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt,
+                               warning=_holding_warning(gid, rid, held)))
         return out
 
     def _sticky_robot(self, plan: Plan, node) -> "str | None":

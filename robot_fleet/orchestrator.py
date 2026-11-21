@@ -16,6 +16,7 @@ from .graph import build_plan
 from .models import CancelResult, Goal, GoalState, Outcome, Plan, PlanState, RobotInfo, Release
 from .narrator import Narrator
 from .ports import Sink
+from .worldnote import WorldNote, ended_by_stop, planning_robots, remember_holding, still_planning, stopped_outcome
 
 TERMINAL = {PlanState.DONE, PlanState.FAILED, PlanState.STOPPED, PlanState.REFUSED}
 CANCEL_TIMEOUT_S = 5.0
@@ -70,6 +71,9 @@ class Orchestrator:
         self._cooldown: dict[str, float] = {}
         self._asking: dict[str, str] = {}                          # plan_id -> robot that asked a question
         self._goal_tasks: dict[tuple[str, str], asyncio.Task] = {}
+        self._holding: dict[str, str] = {}                         # robot -> what its last goal's last world says it still holds
+        self._live: dict[tuple[str, str], WorldNote] = {}          # (plan_id, goal_id) -> facts read from the running goal's events
+        self._stopping = False                                     # stop_all is waiting for the robots' cancel answers
         self._drivers: dict[str, asyncio.Task] = {}
         self._understand_tasks: dict[str, asyncio.Task] = {}
         self._changed: dict[str, asyncio.Event] = {}
@@ -148,6 +152,7 @@ class Orchestrator:
             out.append({
                 "id": r.id, "url": r.url, "real": r.real, "state": state,
                 "active_goal": f"{act[0]}:{act[1]}" if act else None,
+                "holding": self._holding.get(r.id),
                 "manifest": ({"version": info.version, "plan_actions": list(info.plan_actions),
                               "places": list(info.places), "site": info.site} if info else None),
             })
@@ -173,7 +178,7 @@ class Orchestrator:
         if any(r.id == robot for r in self.cfg.robots):
             self._rstate.setdefault(robot, "idle")
         else:
-            for d in (self._rstate, self._infos, self._last_ok, self._cooldown, self._active):
+            for d in (self._rstate, self._infos, self._last_ok, self._cooldown, self._active, self._holding):
                 d.pop(robot, None)
         await self.refresh_robots()
         self._pub("robots_changed", change=change, id=robot, robots=self.robots_view())
@@ -214,7 +219,8 @@ class Orchestrator:
         return ranked[0] if ranked else None
 
     def _refuse(self, plan: Plan, why: str) -> None:
-        plan.warnings.append(why)
+        if why not in plan.warnings:
+            plan.warnings.append(why)
         self._set_plan_state(plan, PlanState.REFUSED)
 
     async def _ask_robot(self, plan: Plan, rid: str) -> tuple[Optional[list[dict]], str]:
@@ -254,7 +260,8 @@ class Orchestrator:
                 goals, error = await self._ask_robot(plan, rid)
                 if goals and not error:
                     break
-                plan.warnings.append(f"understanding failed on {rid}: {error or 'no goals'}")
+                if rid != ranked[-1]:                # the last robot's failure is the refusal below: said once
+                    plan.warnings.append(f"understanding failed on {rid}: {error or 'no goals'}")
             if error:
                 return self._refuse(plan, f"understanding failed on {rid}: {error}")
             if not goals:
@@ -326,7 +333,8 @@ class Orchestrator:
                     await self.refresh_robots()
                 before = {g: n.state for g, n in plan.nodes.items()}
                 sch.refresh(plan)
-                for rel in sch.next_releases(plan, self._infos, self._idle(), _PlanLocks(self.locks, plan.plan_id)):
+                for rel in sch.next_releases(plan, self._infos, self._idle(), _PlanLocks(self.locks, plan.plan_id),
+                                             self._holding):
                     self._start_goal(plan, rel)
                 self._sync_goal_events(plan, before)
                 if self._settle(plan):
@@ -346,6 +354,8 @@ class Orchestrator:
         return st in TERMINAL
 
     def _start_goal(self, plan: Plan, rel: Release) -> None:
+        if rel.warning and rel.warning not in plan.warnings:
+            plan.warnings.append(rel.warning)
         self._active[rel.robot] = (plan.plan_id, rel.goal_id)
         self._last_ok[rel.robot] = self.clock()
         self._set_robot(rel.robot, "busy")
@@ -361,9 +371,11 @@ class Orchestrator:
         ref = {"plan_id": f"{self._token}-{plan.plan_id}", "goal_id": rel.goal_id, "attempt": rel.attempt, "hash": self.goal_hash(node.goal)}
         t0 = self.clock()
         outcome: Optional[Outcome] = None
+        note = self._live[(plan.plan_id, rel.goal_id)] = WorldNote()
         try:
             async for ev in self.registry.spokes[rel.robot].run_goal(node.goal, ref):
                 kind = ev.get("event")
+                note.feed(ev)
                 self._robot_says(plan.plan_id, rel.robot, ev)
                 if kind == "refused":
                     busy = ev.get("reason") == "busy"
@@ -389,13 +401,20 @@ class Orchestrator:
             raise                      # stop-all or liveness already settled this goal
         except Exception as e:  # noqa: BLE001
             outcome = Outcome(status="failed", code="lost", msg=f"{type(e).__name__}: {e}")
+        finally:
+            self._live.pop((plan.plan_id, rel.goal_id), None)
         outcome.duration_s = self.clock() - t0
-        self._finish(plan, rel, outcome)
+        if outcome.started:
+            remember_holding(self._holding, rel.robot, note)
+        self._finish(plan, rel, note.stamp(outcome))
 
     def _finish(self, plan: Plan, rel: Release, outcome: Outcome, keep_locks: bool = False) -> None:
         node = plan.nodes[rel.goal_id]
         if node.state not in (GoalState.RELEASED, GoalState.RUNNING):
             return                     # already settled (stop-all)
+        if self._stopping and ended_by_stop(outcome):
+            node.outcome = outcome         # the operator's stop ended it: stop_all marks it canceled (stopped), not failed
+            return
         before = {g: n.state for g, n in plan.nodes.items()}
         pl = _PlanLocks(self.locks, plan.plan_id)
         held = pl.held_by(rel.goal_id)
@@ -470,14 +489,25 @@ class Orchestrator:
             except Exception as e:  # noqa: BLE001
                 return CancelResult(robot=rid, ok=False, errors={"cancel": f"{type(e).__name__}: {e}"},
                                     warning=f"{rid}: cancel failed ({type(e).__name__}); the robot may still be moving")
-            if not res.warning and (not res.ok or (not res.cancelled and rid in self._active)):
+            if still_planning(res, planning):
+                res.warning = ""                    # nothing to cancel yet: it is said in the stop line, not as a failed cancel
+            elif not res.warning and (not res.ok or (not res.cancelled and rid in self._active)):
                 res.warning = (f"{rid}: cancel reported not ok" if not res.ok
                                else f"{rid}: nothing was cancelled while a goal was running there")
             return res
 
         running_on = dict(self._active)
-        results = list(await asyncio.gather(*(one(r.id) for r in self.cfg.robots if r.id in self.registry.spokes)))
+        running = {(p, g) for (p, g) in running_on.values() if self.plans[p].nodes[g].state == GoalState.RUNNING}
+        planning = planning_robots(running_on, self._live, running)     # RUNNING but no step yet: still planning
+        self._stopping = True
+        try:
+            results = list(await asyncio.gather(*(one(r.id) for r in self.cfg.robots if r.id in self.registry.spokes)))
+        finally:
+            self._stopping = False
         warns = [r.warning for r in results if r.warning]
+        self._pub("stop", robots=list(running_on), planning=sorted(r.robot for r in results if still_planning(r, planning)),
+                  warnings=warns, results=[r.model_dump() for r in results])
+        self._mark_stopped_goals()
         for key, task in list(self._goal_tasks.items()):
             task.cancel()
         for pid, plan in self.plans.items():
@@ -496,10 +526,18 @@ class Orchestrator:
         for rid in list(self._rstate):
             if self._rstate[rid] != "lost":
                 self._set_robot(rid, "idle")
-        self._pub("stop", robots=list(running_on), warnings=warns,
-                  results=[r.model_dump() for r in results])
         self._wake.set()
         return results
+
+    def _mark_stopped_goals(self) -> None:
+        """A RUNNING goal that the stop ends without a robot answer gets its outcome from what its events showed (stopped,
+        moved or not, what it holds); the plan then marks it canceled."""
+        for (pid, gid), note in self._live.items():
+            node = self.plans[pid].nodes[gid]
+            if node.state == GoalState.RUNNING and node.outcome is None:
+                node.outcome = stopped_outcome(note)
+            if node.robot and node.state in (GoalState.RELEASED, GoalState.RUNNING):
+                remember_holding(self._holding, node.robot, note)
 
     # ---------------------------------------------------------------- wait / close
     async def wait(self, plan_id: str, timeout: Optional[float] = None,

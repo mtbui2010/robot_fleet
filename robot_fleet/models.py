@@ -52,6 +52,8 @@ class Outcome(BaseModel):
     msg: str = ""
     run_id: str = ""
     duration_s: float = 0.0              # measured by the manager's caller, not by this class
+    holding: Optional[str] = None        # what the robot's last event world says it still holds ("" / None: nothing, or unknown)
+    moved: bool = False                  # a step_start was seen for this goal (False: the robot only planned)
 
 
 class GoalNode(BaseModel):
@@ -84,6 +86,7 @@ class Release(BaseModel):
     goal_id: str
     robot: str
     attempt: int
+    warning: str = ""                    # set when the only free robot still holds an object from an earlier goal
 
 
 class RobotInfo(BaseModel):

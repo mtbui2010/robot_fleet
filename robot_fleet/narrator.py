@@ -15,6 +15,15 @@ from . import voice
 
 PlanView = Callable[[str], Optional[dict]]        # plan_id -> plan view + "lang", or None
 _OK_END = ("success", "understood", "planned")
+_GOAL_KINDS = {"running": "goal_started", "done": "goal_done", "failed": "goal_failed"}
+
+
+def _counts(goals: list) -> dict:
+    """How the goals of a plan ended: finished, failed, stopped (canceled while running: has an outcome), not started."""
+    st = [(g.get("state"), g.get("outcome")) for g in goals]
+    stopped = sum(1 for s, o in st if s == "canceled" and o)
+    done, failed = sum(1 for s, _ in st if s == "done"), sum(1 for s, _ in st if s == "failed")
+    return {"n": len(st), "done": done, "failed": failed, "stopped": stopped, "not_started": len(st) - done - failed - stopped}
 
 
 def _why(warnings: list) -> str:
@@ -75,6 +84,9 @@ class Narrator:
             done = sum(1 for g in goals if g.get("state") == "done")
             kind = "plan_done" if st == "done" else "plan_failed"
             return self._fleet(ev, kind, view, n=len(goals), done=done, failed=sum(1 for g in goals if g.get("state") == "failed"))
+        if st == "stopped":
+            c = _counts(view.get("goals") or [])
+            return self._fleet(ev, "plan_stopped", view, **c) if c["done"] + c["failed"] + c["stopped"] else []   # a dropped plan: "rejected" says it
         return []
 
     def _readback(self, ev: dict, view: dict) -> list[dict]:
@@ -98,21 +110,33 @@ class Narrator:
         return self._fleet(ev, "rejected", plan_id=ev.get("plan_id"))
 
     def _on_goal_state(self, ev: dict) -> list[dict]:
-        kind = {"running": "goal_started", "done": "goal_done", "failed": "goal_failed"}.get(ev.get("state"))
+        st = ev.get("state")
+        kind = _GOAL_KINDS.get(st) or ("goal_stopped" if st == "canceled" and ev.get("outcome") else None)
         if kind is None or not self._once("goal", ev["plan_id"], ev["goal_id"], ev["state"]):
             return []
         view = self._plan(ev["plan_id"]) or {}
         goal = next((g["goal"] for g in view.get("goals") or [] if g["goal_id"] == ev["goal_id"]), {})
-        return self._fleet(ev, kind, view, robot=ev.get("robot"), goal=voice.goal_phrase(goal, view.get("lang", "en")),
-                           why=voice.failure_reason(ev.get("outcome")))
+        out = self._fleet(ev, kind, view, robot=ev.get("robot"), goal=voice.goal_phrase(goal, view.get("lang", "en")),
+                          why=voice.failure_reason(ev.get("outcome")))
+        return out + (self._holding_line(ev, view) if st == "failed" else [])
+
+    def _holding_line(self, ev: dict, view: dict) -> list[dict]:
+        """Once per robot and object: a failed goal left the robot holding something (the manager gives new work elsewhere first)."""
+        held, robot = (ev.get("outcome") or {}).get("holding"), ev.get("robot")
+        if not held or not self._once("holding", ev["plan_id"], robot, held):
+            return []
+        kind = "robot_holding" if len(self.cfg.robots) > 1 else "robot_holding_alone"
+        return self._fleet(ev, kind, view, robot=robot, object=held)
 
     def _on_stop(self, ev: dict) -> list[dict]:
         out = self._fleet(ev, "stop")
         moved = [r["robot"] for r in ev.get("results") or [] if r.get("cancelled")]
         if moved:
             out += self._fleet(ev, "stop_cancelled", robots=", ".join(moved))
-        elif not ev.get("warnings"):
+        elif not ev.get("warnings") and not ev.get("planning"):
             out += self._fleet(ev, "stop_idle")                  # a failed cancel is not "nobody was moving": the warnings say it
+        if ev.get("planning"):
+            out += self._fleet(ev, "stop_planning", robots=", ".join(ev["planning"]))
         for w in ev.get("warnings") or []:
             out += self._fleet(ev, "stop_warning", warning=w)
         return out

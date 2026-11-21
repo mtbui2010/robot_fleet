@@ -7,7 +7,7 @@ Goal states: `pending | ready | released | running | done | failed | canceled`. 
 
 | Route | Purpose |
 |---|---|
-| `GET /fleet/robots` | robots: id, url, real, state, active_goal (`plan:goal`), manifest summary |
+| `GET /fleet/robots` | robots: id, url, real, state, active_goal (`plan:goal`), `holding` (what its last goal left in its hand, null if nothing), manifest summary |
 | `POST /fleet/requests` | `{text, lang?}` -> `{plan_id, state}`; understanding runs in the background |
 | `GET /fleet/plans`, `GET /fleet/plans/{id}` | plan view (404 if unknown) |
 | `POST /fleet/plans/{id}/approve` | `{operator}`; 409 unless `awaiting_approval` |
@@ -71,7 +71,7 @@ DELETE /fleet/robots/b
 
 ## WebSocket events (`/ws/fleet`)
 First message `{"event": "hello", "robots": [...]}`, then one JSON per change:
-`{"event": "plan_state", "plan_id", "state"}`, `{"event": "goal_state", "plan_id", "goal_id", "robot", "state", "outcome"}`, `{"event": "robot_state", "robot", "state", "plan_id", "goal_id"}`, `{"event": "stop", "robots", "warnings", "results"}`; also `approved`, `rejected` (`{plan_id, operator}`), `question` (`{plan_id, robot, text}`), `answer` (`{plan_id, robot, relayed}`), `lock_held`, `lock_released`, `robots_changed` (see "Editing the fleet"). Anything the client sends is ignored.
+`{"event": "plan_state", "plan_id", "state"}`, `{"event": "goal_state", "plan_id", "goal_id", "robot", "state", "outcome"}`, `{"event": "robot_state", "robot", "state", "plan_id", "goal_id"}`, `{"event": "stop", "robots", "planning", "warnings", "results"}`; also `approved`, `rejected` (`{plan_id, operator}`), `question` (`{plan_id, robot, text}`), `answer` (`{plan_id, robot, relayed}`), `lock_held`, `lock_released`, `robots_changed` (see "Editing the fleet"). Anything the client sends is ignored.
 
 ## The fleet's voice (`say` events)
 ```
@@ -80,7 +80,7 @@ First message `{"event": "hello", "robots": [...]}`, then one JSON per change:
 {"event": "say", "speaker": "fleet", "plan_id": "p1", "kind": "question", "text": "Robot a asks: Which fruit?"}
 {"event": "say", "speaker": "a",     "plan_id": "p1", "kind": "robot_failure", "text": "Robot a reports a problem: I dropped it"}   (only with policy.robot_voice failures | all)
 ```
-Decision: ONE voice, the fleet. Two robots talking in one room overlap, so a robot's own lines are not forwarded by default (`policy.robot_voice: off | failures | all`, default `off`); a forwarded line is always labelled with its robot id (`speaker` and the text). `policy.fleet_voice: false` publishes no `say`. `kind`: `request question answer_relayed answer_dropped readback approved rejected refused goal_started goal_done goal_failed plan_done plan_failed stop stop_cancelled stop_idle stop_warning robot_line robot_failure`. Details: docs/SPEC.md section 6b, docs/dialogue.md.
+Decision: ONE voice, the fleet. Two robots talking in one room overlap, so a robot's own lines are not forwarded by default (`policy.robot_voice: off | failures | all`, default `off`); a forwarded line is always labelled with its robot id (`speaker` and the text). `policy.fleet_voice: false` publishes no `say`. `kind`: `request question answer_relayed answer_dropped readback approved rejected refused goal_started goal_done goal_failed goal_stopped plan_done plan_failed plan_stopped robot_holding robot_holding_alone stop stop_cancelled stop_idle stop_planning stop_warning robot_line robot_failure`. Details: docs/SPEC.md section 6b, docs/dialogue.md.
 
 ## Notes
 - Lock holders are `plan_id:goal_id` (goal ids repeat across plans).

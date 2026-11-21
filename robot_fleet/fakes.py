@@ -13,7 +13,8 @@ class FakeSpoke:
                  places=(), outcomes: Optional[dict[str, Outcome]] = None, latency: float = 0.0,
                  understand_goals: Optional[list[dict]] = None, busy: bool = False, hang: bool = False,
                  real: bool = False, ask: Optional[str] = None, goals_for_answer: Optional[Callable[[str], list[dict]]] = None,
-                 readback: bool = False, answer_timeout: float = 5.0):
+                 readback: bool = False, answer_timeout: float = 5.0,
+                 holds: Optional[dict[str, str]] = None, plan_time: float = 0.0):
         self.robot_id = robot_id
         self.plan_actions = list(plan_actions)
         self.places = list(places)
@@ -27,6 +28,9 @@ class FakeSpoke:
         self.goals_for_answer = goals_for_answer     # answer text -> the goals the robot then understands (default: understand_goals)
         self.readback = readback                     # after `understand`, send the "Is that right?" clarify a real robot sends
         self.answer_timeout = answer_timeout
+        self.holds = holds                           # None: events carry no world; else goal_id -> object held at the end ("" or absent: nothing)
+        self.plan_time = plan_time                   # seconds of planning before the first step_start (cancel cancels nothing until then)
+        self.moving = False
         self.answers: list[str] = []
         self._answered = asyncio.Event()
         self.reachable = True                        # set False to simulate a lost robot
@@ -84,6 +88,10 @@ class FakeSpoke:
             yield {"event": "started", "goal_id": gid}
             if self.latency:
                 await asyncio.sleep(self.latency)
+            if self.plan_time:
+                await asyncio.sleep(self.plan_time)
+            self.moving = True
+            yield {"event": "step_start", "skill": "move"}
             if self.hang:
                 await asyncio.Event().wait()         # until cancelled by the caller
             out = self.outcomes.get(gid) or Outcome(status="success")
@@ -92,16 +100,18 @@ class FakeSpoke:
                 done["code"] = out.code
             if out.msg:
                 done["msg"] = out.msg
+            if self.holds is not None:
+                done["world"] = {"holding": self.holds.get(gid) or None}
             yield done
         finally:
-            self.active = None
+            self.active, self.moving = None, False
 
     async def cancel(self) -> CancelResult:
         self.calls.append(("cancel",))
         if not self.reachable:
             return CancelResult(robot=self.robot_id, ok=False, errors={"cancel": "unreachable"},
                                 warning="cancel failed: unreachable")
-        cancelled = [self.active] if self.active else []
+        cancelled = [self.active] if self.active and (self.moving or not self.plan_time) else []
         return CancelResult(robot=self.robot_id, ok=True, cancelled=cancelled)
 
     async def status(self) -> dict[str, Any]:
