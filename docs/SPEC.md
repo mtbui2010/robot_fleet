@@ -65,6 +65,7 @@ REST (JSON; FastAPI; OpenAPI is the contract for robotapp):
 - `POST /fleet/stop` -> stop-all result.
 - `POST /fleet/locks/{resource}/release` operator releases a lock held by a lost robot.
 - `WS /ws/fleet`: every plan/goal/robot event as JSON `{event, plan_id?, goal_id?, robot?, ...}`; reading it never starts anything.
+- Fleet editing at runtime (`api_edit.py`, pure part `fleet_edit.py`): `GET /fleet/config` -> `{robots: [{id, url, real}], places, exclusive, policy, persisted}`; `PUT /fleet/robots/{id}` `{url, real (required), places?}` adds or replaces a robot (422 when `real` is missing, the id/url is bad, or `approval: auto` would meet a real robot; 409 when the url of a busy robot changes); `DELETE /fleet/robots/{id}` (404 unknown; 409 while a goal is RUNNING/RELEASED on it or its goals hold locks). Every rule is a `FleetConfig` validator; the change is built as a new validated config, written back atomically when the manager has a yaml path (`persisted`), then copied in place into the live config that the scheduler, registry and orchestrator share, and `robots_changed` is published. A started goal is never reassigned; stored plans keep their history.
 Reading never starts a plan: only `POST /fleet/requests` does.
 
 ## 7. Demo (`demos/`)

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -77,6 +80,14 @@ def _loc(err: dict) -> str:
     return ".".join(str(p) for p in err.get("loc", ())) or "(file)"
 
 
+def build(raw: dict) -> FleetConfig:
+    """Validate a raw mapping into a FleetConfig; the error names the fields (no label check: see `load`)."""
+    try:
+        return FleetConfig(**raw)
+    except ValidationError as e:
+        raise ConfigError("; ".join(f"{_loc(x)}: {x['msg']}" for x in e.errors())) from e
+
+
 def load(path) -> FleetConfig:
     p = Path(path)
     try:
@@ -87,8 +98,30 @@ def load(path) -> FleetConfig:
         raise ConfigError(f"{p}: the top level must be a mapping")
     if not raw.get("source") and raw.get("assumed") is not True:
         raise ConfigError("source: the file has no `source` label and `assumed` is not true")
+    return build(raw)
+
+
+def save(cfg: FleetConfig, path) -> None:
+    """Write the config back atomically (temp file in the same folder, then rename). Keeps `source` / `assumed`.
+
+    Comments of the old file are not kept (yaml dump). Refuses a config without a label: `load` would refuse the file.
+    """
+    if not cfg.source and not cfg.assumed:
+        raise ConfigError("source: the config has no `source` label and `assumed` is not true; not written")
+    raw = cfg.model_dump(mode="json")
+    labels = {k: raw.pop(k) for k in ("source", "assumed")}
+    head = {k: v for k, v in labels.items() if v not in (None, False)}
+    text = yaml.safe_dump({**head, **raw}, sort_keys=False, allow_unicode=True)
+    p = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=p.name + ".", suffix=".tmp")
     try:
-        return FleetConfig(**raw)
-    except ValidationError as e:
-        errs = e.errors()
-        raise ConfigError("; ".join(f"{_loc(x)}: {x['msg']}" for x in errs)) from e
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        if p.exists():
+            shutil.copymode(p, tmp)
+        os.replace(tmp, p)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise

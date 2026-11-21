@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Optional
+from typing import Callable, Optional
 
 from .config import FleetConfig
 from .models import RobotInfo
@@ -12,10 +12,13 @@ from .spoke import HttpSpoke
 
 
 class Registry:
-    def __init__(self, cfg: FleetConfig, spokes: Optional[dict[str, Spoke]] = None):
+    def __init__(self, cfg: FleetConfig, spokes: Optional[dict[str, Spoke]] = None,
+                 make_spoke: Optional[Callable[[str, str], Spoke]] = None):
         self.cfg = cfg
+        self._make: Callable[[str, str], Spoke] = make_spoke or HttpSpoke     # (robot id, url) -> spoke
         self.spokes: dict[str, Spoke] = spokes if spokes is not None else {
-            r.id: HttpSpoke(r.id, r.url) for r in cfg.robots}
+            r.id: self._make(r.id, r.url) for r in cfg.robots}
+        self._urls = {r.id: r.url for r in cfg.robots}
         self.infos: dict[str, RobotInfo] = {}
         self.lost: set[str] = set()
 
@@ -34,3 +37,17 @@ class Registry:
                 infos[rid] = res.model_copy(update={"id": rid, "real": real[rid]})
         self.infos, self.lost = infos, lost
         return dict(infos)
+
+    def sync(self) -> None:
+        """After the live cfg changed (a robot added, its url edited, or removed): build, replace or drop spokes."""
+        want = {r.id: r.url for r in self.cfg.robots}
+        for rid in [i for i in self._urls if i not in want]:
+            del self._urls[rid]
+            self.spokes.pop(rid, None)
+            self.infos.pop(rid, None)
+            self.lost.discard(rid)
+        for rid, url in want.items():
+            if self._urls.get(rid) != url:
+                self._urls[rid] = url
+                self.spokes[rid] = self._make(rid, url)
+                self.lost.discard(rid)
