@@ -15,5 +15,8 @@ test = ["pytest", "anyio"]
 [tool.setuptools.packages.find]
 include = ["robot_fleet*"]
 
+[tool.setuptools.package-data]
+robot_fleet = ["voice_packs/*.json"]
+
 [tool.pytest.ini_options]
 # async tests use @pytest.mark.anyio with the asyncio backend (tests/conftest.py); pytest-asyncio is not installed in the shared venv

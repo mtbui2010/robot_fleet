@@ -70,3 +70,12 @@ def test_duplicate_ids_and_unknowns(tmp_path):
         load(_w(tmp_path, 'source: x\nrobots: [{id: a, url: u}]\npolicy: {understand_with: q}\n'))
     with pytest.raises(ConfigError, match="exclusive"):
         load(_w(tmp_path, 'source: x\nrobots: [{id: a, url: u}]\nexclusive: [t]\n'))
+
+
+def test_voice_policy_defaults_to_the_fleet_speaking_and_robots_silent_and_refuses_other_values():
+    from pydantic import ValidationError
+    from robot_fleet.config import PolicyCfg
+    assert PolicyCfg().fleet_voice is True and PolicyCfg().robot_voice == "off"
+    assert PolicyCfg(robot_voice="failures").robot_voice == "failures"
+    with pytest.raises(ValidationError):
+        PolicyCfg(robot_voice="loud")

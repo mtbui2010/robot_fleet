@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator, Callable, Optional
 
 from .models import CancelResult, Goal, Outcome, RobotInfo
 
@@ -12,7 +12,8 @@ class FakeSpoke:
     def __init__(self, robot_id: str, *, plan_actions=("MoveTo", "Find", "Pick", "Place", "PutIn", "Open", "Close"),
                  places=(), outcomes: Optional[dict[str, Outcome]] = None, latency: float = 0.0,
                  understand_goals: Optional[list[dict]] = None, busy: bool = False, hang: bool = False,
-                 real: bool = False):
+                 real: bool = False, ask: Optional[str] = None, goals_for_answer: Optional[Callable[[str], list[dict]]] = None,
+                 readback: bool = False, answer_timeout: float = 5.0):
         self.robot_id = robot_id
         self.plan_actions = list(plan_actions)
         self.places = list(places)
@@ -22,6 +23,12 @@ class FakeSpoke:
         self.busy = busy
         self.hang = hang
         self.real = real
+        self.ask = ask                               # a question asked once while understanding (the person answers via answer())
+        self.goals_for_answer = goals_for_answer     # answer text -> the goals the robot then understands (default: understand_goals)
+        self.readback = readback                     # after `understand`, send the "Is that right?" clarify a real robot sends
+        self.answer_timeout = answer_timeout
+        self.answers: list[str] = []
+        self._answered = asyncio.Event()
         self.reachable = True                        # set False to simulate a lost robot
         self.calls: list[tuple] = []
         self.active: Optional[str] = None            # goal_id being run
@@ -41,8 +48,28 @@ class FakeSpoke:
         self._check_reachable()
         if self.latency:
             await asyncio.sleep(self.latency)
-        yield {"event": "understand", "goals": list(self.understand_goals)}
+        goals = list(self.understand_goals)
+        if self.ask:
+            yield {"event": "clarify", "question": self.ask}
+            try:
+                await asyncio.wait_for(self._answered.wait(), self.answer_timeout)
+            except asyncio.TimeoutError:
+                yield {"event": "done", "status": "failed", "code": "unanswered", "msg": "no answer to the robot's question"}
+                return
+            if self.goals_for_answer:
+                goals = list(self.goals_for_answer(self.answers[-1]))
+        yield {"event": "understand", "goals": goals}
+        if self.readback:
+            yield {"event": "clarify", "question": "Is that right?"}
         yield {"event": "done", "status": "understood"}
+
+    async def answer(self, text: str) -> bool:
+        self.calls.append(("answer", text))
+        if not self.ask or self._answered.is_set():
+            return False
+        self.answers.append(text)
+        self._answered.set()
+        return True
 
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         gid = ref.get("goal_id", "")

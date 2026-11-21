@@ -10,6 +10,7 @@ import httpx
 import websockets
 
 from .models import CancelResult, Goal, RobotInfo
+from .talk import Talk, is_question
 
 _END = ("done", "refused")
 # the request-level planner of robot_agent that runs the AssistLoop (docs/fleet_seams.md): WITHOUT it the robot takes its default open-loop
@@ -28,13 +29,16 @@ def _ws_url(base: str) -> str:
 
 class HttpSpoke:
     def __init__(self, robot_id: str, url: str, *, http_timeout: float = 5.0, connect_timeout: float = 5.0,
-                 event_timeout: Optional[float] = None):
-        """http_timeout: REST calls; connect_timeout: WS open; event_timeout: max wait for the next WS event (None: no limit)."""
+                 event_timeout: Optional[float] = None, answer_timeout: Optional[float] = 120.0):
+        """http_timeout: REST calls; connect_timeout: WS open; event_timeout: max wait for the next WS event (None: no limit);
+        answer_timeout: max wait for the person's answer once the robot asked a question while understanding (None: no limit)."""
         self.robot_id = robot_id
         self.url = url.rstrip("/")
         self.http_timeout = http_timeout
         self.connect_timeout = connect_timeout
         self.event_timeout = event_timeout
+        self.answer_timeout = answer_timeout
+        self._talk: Optional[Talk] = None            # the open understanding socket (one at a time), for answer()
         self._running = 0                            # goals being run through this spoke
 
     # ---- REST
@@ -85,9 +89,11 @@ class HttpSpoke:
         return CancelResult(robot=self.robot_id, ok=ok, cancelled=cancelled, errors=errors, warning=warning)
 
     # ---- WebSocket
-    async def _stream(self, first: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
+    async def _stream(self, first: dict[str, Any], talk: Optional[Talk] = None) -> AsyncIterator[dict[str, Any]]:
         """Send `first`, yield event dicts until 'done' or 'refused'. A connection that fails to open yields
-        a 'refused' event (reason 'unreachable'); one that drops mid-run yields a failed 'done' (code 'lost')."""
+        a 'refused' event (reason 'unreachable'); one that drops mid-run yields a failed 'done' (code 'lost').
+        With `talk`, the socket stays open and answerable while a question is pending; no answer within
+        `answer_timeout` yields a failed 'done' (code 'unanswered')."""
         try:
             ws = await asyncio.wait_for(websockets.connect(_ws_url(self.url)), self.connect_timeout)
         except Exception as e:
@@ -95,11 +101,16 @@ class HttpSpoke:
             return
         try:
             await ws.send(json.dumps(first))
+            if talk is not None:
+                talk.ws = ws
             while True:
+                limit = talk.timeout(self.event_timeout, self.answer_timeout) if talk else self.event_timeout
                 try:
-                    raw = await asyncio.wait_for(ws.recv(), self.event_timeout)
+                    raw = await asyncio.wait_for(ws.recv(), limit)
                 except asyncio.TimeoutError:
-                    yield {"event": "done", "status": "failed", "code": "lost", "msg": "event timeout"}
+                    waiting = talk is not None and talk.pending
+                    yield {"event": "done", "status": "failed", "code": "unanswered" if waiting else "lost",
+                           "msg": "no answer to the robot's question" if waiting else "event timeout"}
                     return
                 except websockets.ConnectionClosed:
                     yield {"event": "done", "status": "failed", "code": "lost", "msg": "connection closed"}
@@ -110,16 +121,30 @@ class HttpSpoke:
                     continue
                 if not isinstance(ev, dict):
                     continue
+                if talk is not None and is_question(ev):
+                    talk.pending = True
                 yield ev
                 if ev.get("event") in _END:
                     return
         finally:
+            if talk is not None:
+                talk.ws, talk.pending = None, False
             await ws.close()
 
     async def understand(self, text: str, lang: str = "en") -> AsyncIterator[dict[str, Any]]:
         first = {"prompt": text, "lang": lang, "planner": PLANNER, "options": {"goals_only": "1", "confirm_task": "0"}}
-        async for ev in self._stream(first):
-            yield ev
+        self._talk = talk = Talk()
+        try:
+            async for ev in self._stream(first, talk):
+                yield ev
+        finally:
+            if self._talk is talk:
+                self._talk = None
+
+    async def answer(self, text: str) -> bool:
+        """The person's answer to the robot's question, on the understanding socket (`{"text": ...}`: an event into the run).
+        False when no understanding is open (nothing is sent)."""
+        return await self._talk.send_answer(text) if self._talk is not None else False
 
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         g = goal.as_dict()

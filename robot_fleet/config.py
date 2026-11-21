@@ -39,6 +39,9 @@ class PolicyCfg(BaseModel):
     # a goal that shares an OBJECT with an earlier goal runs on the robot that ran that goal. Needed when the robots' worlds are separate
     # (two simulated houses: an object moved in one world is not moved in the other); in one shared real space it only saves a handover
     sticky_chains: bool = True
+    # the fleet speaks for the whole fleet (narrator.py). robot_voice: what of a robot's OWN lines is forwarded (off | failures | all)
+    fleet_voice: bool = True
+    robot_voice: Literal["off", "failures", "all"] = "off"
 
 
 class FleetConfig(BaseModel):

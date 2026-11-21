@@ -1,0 +1,46 @@
+{
+  "source": "assumed: wording written for the 2026-11-21 fleet dialogue demo; the goal kinds are robot_agent's typed goals (on, in, open, close, go, say)",
+  "say": {
+    "request": "Understood: {text}. I am working out a plan.",
+    "question": "Robot {robot} asks: {text}",
+    "answer_relayed": "I passed your answer to robot {robot}.",
+    "answer_dropped": "I noted your answer, but robot {robot} cannot take it now.",
+    "approved": "Approved by {operator}. Starting now.",
+    "approved_auto": "Approval is automatic here. Starting now.",
+    "rejected": "Understood, I dropped plan {plan_id}. Nothing moved.",
+    "refused": "I cannot do this request. {why}",
+    "goal_started": "Robot {robot} started: {goal}.",
+    "goal_done": "Robot {robot} finished: {goal}.",
+    "goal_failed": "Robot {robot} failed: {goal}. Reason: {why}.",
+    "plan_done": "All done. {n} of {n} goals finished.",
+    "plan_failed": "The plan ended with problems: {done} of {n} goals finished, {failed} failed.",
+    "stop": "Stopped. I told every robot to stop where it is.",
+    "stop_cancelled": "Robots that were doing something and stopped: {robots}.",
+    "stop_idle": "No robot was moving.",
+    "stop_warning": "Warning: {warning}",
+    "robot_line": "Robot {robot} says: {text}",
+    "robot_failure": "Robot {robot} reports a problem: {text}"
+  },
+  "readback": {
+    "will": "I plan to {steps}.",
+    "then": ", then ",
+    "parallel": "{items} in parallel",
+    "and": " and ",
+    "on_robot": "{goal} on robot {robot}",
+    "real_one": "Robot {robots} is a real robot and will move for real.",
+    "real_many": "Robots {robots} are real and will move for real.",
+    "ask": "Shall I start?"
+  },
+  "goal": {
+    "on": "put the {object} on the {to}",
+    "on_from": "move the {object} from the {from} to the {to}",
+    "in": "put the {object} in the {to}",
+    "in_from": "move the {object} from the {from} into the {to}",
+    "open": "open the {object}",
+    "close": "close the {object}",
+    "go": "go to the {to}",
+    "say": "say {object}",
+    "default": "{type} {object} {to}"
+  },
+  "place": {"at": "{name} in the {area}"}
+}
