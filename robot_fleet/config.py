@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import os
 import re
-import shutil
-import tempfile
 from pathlib import Path
 from typing import Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ValidationError, field_validator, model_validator
+
+from .atomic import write_text_atomic
 
 
 class ConfigError(ValueError):
@@ -42,6 +41,19 @@ class PolicyCfg(BaseModel):
     # the fleet speaks for the whole fleet (narrator.py). robot_voice: what of a robot's OWN lines is forwarded (off | failures | all)
     fleet_voice: bool = True
     robot_voice: Literal["off", "failures", "all"] = "off"
+    # who gets a READY goal (assign.py). first_idle: the idle robot with the fewest goals (the rule before measured history existed).
+    # earliest_finish: the robot with the smallest estimated finish time; the estimate is the median of the robot's own measured
+    # durations for that goal kind, and a goal with no estimate for some feasible robot uses first_idle (never a guess)
+    assign: Literal["first_idle", "earliest_finish"] = "first_idle"
+    est_window: int = 5          # N: the last N measured successful durations of a robot for a goal kind (owner, 2026-11-22)
+    # a goal waits for a busy, better robot while the idle one would finish later by MORE than wait_margin_s. 0 = any measured gain
+    # (no invented number steers the choice); max_wait_s caps the wait. max_wait_s is ASSUMED (owner, 2026-11-22), not measured
+    wait_margin_s: float = 0.0
+    max_wait_s: float = 120.0
+    # robot health from the history: a robot whose last health_k counted outcomes of a goal kind all failed is chosen last for it
+    avoid_failing: bool = False
+    health_k: int = 2            # K (owner, 2026-11-22)
+    history_path: Optional[str] = None   # a JSON file with the measured outcomes (loaded at start, written on every outcome); None: memory only
 
 
 class FleetConfig(BaseModel):
@@ -115,16 +127,4 @@ def save(cfg: FleetConfig, path) -> None:
     labels = {k: raw.pop(k) for k in ("source", "assumed")}
     head = {k: v for k, v in labels.items() if v not in (None, False)}
     text = yaml.safe_dump({**head, **raw}, sort_keys=False, allow_unicode=True)
-    p = Path(path)
-    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=p.name + ".", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-            f.flush()
-            os.fsync(f.fileno())
-        if p.exists():
-            shutil.copymode(p, tmp)
-        os.replace(tmp, p)
-    except BaseException:
-        Path(tmp).unlink(missing_ok=True)
-        raise
+    write_text_atomic(path, text)

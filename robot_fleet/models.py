@@ -56,6 +56,17 @@ class Outcome(BaseModel):
     moved: bool = False                  # a step_start was seen for this goal (False: the robot only planned)
 
 
+class Choice(BaseModel):
+    """Why the scheduler gave a goal to this robot (docs/SPEC.md section 4, assignment)."""
+
+    mode: str = "first_idle"             # first_idle | earliest_finish | within_margin | waited_out
+    why: str = "first idle"
+    est_s: Optional[float] = None        # earliest_finish: the chosen robot's estimated seconds to finish the goal from now
+    other_s: Optional[float] = None      # the best other robot's estimate, for the comparison
+    avoided: list[str] = Field(default_factory=list)   # robots left out because their last outcomes of this kind all failed
+    last_resort: bool = False            # the chosen robot is a failing one: no healthier feasible robot was free
+
+
 class GoalNode(BaseModel):
     goal_id: str
     goal: Goal
@@ -65,6 +76,8 @@ class GoalNode(BaseModel):
     attempt: int = 0
     outcome: Optional[Outcome] = None
     footprint_places: list[str] = Field(default_factory=list)   # logical place names, filled by the graph step
+    choice: Optional[Choice] = None                              # why the robot was chosen (set at release)
+    waiting_since: Optional[float] = None                        # earliest_finish: the clock when the goal first waited for a better robot
 
 
 class Plan(BaseModel):
@@ -86,7 +99,9 @@ class Release(BaseModel):
     goal_id: str
     robot: str
     attempt: int
-    warning: str = ""                    # set when the only free robot still holds an object from an earlier goal
+    warning: str = ""                    # set when the only free robot still holds an object, or failed its last goals of this kind
+    why: str = ""                        # the reason of the choice ("first idle", "earliest finish 62 s vs 95 s", ...)
+    choice: Choice = Field(default_factory=Choice)
 
 
 class RobotInfo(BaseModel):
