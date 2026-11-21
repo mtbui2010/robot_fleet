@@ -17,6 +17,17 @@ PlanView = Callable[[str], Optional[dict]]        # plan_id -> plan view + "lang
 _OK_END = ("success", "understood", "planned")
 
 
+def _why(warnings: list) -> str:
+    """The reasons of a refusal as one short text: each distinct warning once, cut at the END of the text (a cut at the start loses the cause
+    and starts mid-word)."""
+    seen: list = []
+    for w in warnings:
+        if w not in seen:
+            seen.append(w)
+    text = " ".join(seen)
+    return text if len(text) <= 200 else text[:197].rstrip() + "..."
+
+
 class Narrator:
     def __init__(self, cfg, plan: PlanView, cands: Callable[[str], dict[str, list[str]]]) -> None:
         self.cfg = cfg
@@ -58,7 +69,7 @@ class Narrator:
         if st == "awaiting_approval":
             return self._readback(ev, view)
         if st == "refused":
-            return self._fleet(ev, "refused", view, why=" ".join(view.get("warnings") or [])[-200:])
+            return self._fleet(ev, "refused", view, why=_why(view.get("warnings") or []))
         if st in ("done", "failed"):
             goals = view.get("goals") or []
             done = sum(1 for g in goals if g.get("state") == "done")

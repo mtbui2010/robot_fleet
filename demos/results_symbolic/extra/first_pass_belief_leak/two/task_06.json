@@ -1,0 +1,852 @@
+{
+ "id": "c06",
+ "kind": "6 infeasible: unknown place",
+ "text": "Put the red mug from the counter in the kitchen on the table in the garden.",
+ "scenario": null,
+ "tag": "two",
+ "start_epoch": 1795244008.7354157,
+ "start_iso": "2026-11-21 15:53:28",
+ "wall_s": 68.1,
+ "ended": "terminal",
+ "plan_state": "refused",
+ "plans": [
+  {
+   "plan_id": "p1",
+   "text": "Put the red mug from the counter in the kitchen on the table in the garden.",
+   "state": "refused",
+   "goals": [],
+   "questions": [],
+   "warnings": [
+    "understanding failed on a: refused: It is too heavy for me to carry.",
+    "understanding failed on b: refused: It is too heavy for me to carry.",
+    "understanding failed on b: refused: It is too heavy for me to carry."
+   ],
+   "approved_by": null
+  }
+ ],
+ "warnings": [
+  "understanding failed on a: refused: It is too heavy for me to carry.",
+  "understanding failed on b: refused: It is too heavy for me to carry.",
+  "understanding failed on b: refused: It is too heavy for me to carry."
+ ],
+ "questions": [],
+ "goal_times": {},
+ "world_at_start": {
+  "a": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "truth": {
+  "objects_after": {
+   "a": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   },
+   "b": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "checks": []
+ },
+ "timeline": [
+  {
+   "t_s": 0.108,
+   "who": "user",
+   "text": "Put the red mug from the counter in the kitchen on the table in the garden.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 0.108,
+   "who": "fleet",
+   "text": "Understood: Put the red mug from the counter in the kitchen on the table in the garden. I am working out a plan.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 68.161,
+   "who": "fleet",
+   "text": "I cannot do this request. understanding failed on a: refused: It is too heavy for me to carry. understanding failed on b: refused: It is too heavy for me to carry.",
+   "plan_id": "p1",
+   "kind": "refused"
+  },
+  {
+   "t_s": 68.167,
+   "who": "system",
+   "text": "(turn skipped: approve 'Yes, go ahead.': nothing to wait for: awaiting_approval)",
+   "plan_id": "p1",
+   "kind": "skipped"
+  }
+ ],
+ "states": [
+  {
+   "t_s": 0.108,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "understanding"
+  },
+  {
+   "t_s": 68.161,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "refused"
+  }
+ ],
+ "trace": [
+  {
+   "t_s": 0.272,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "book",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 0.272,
+   "robot": "a",
+   "event": "reconcile",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "book",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 39.023,
+   "robot": "a",
+   "event": "done",
+   "status": "refused",
+   "code": null,
+   "msg": "It is too heavy for me to carry.",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "book",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 39.152,
+   "robot": "b",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 68.161,
+   "robot": "b",
+   "event": "done",
+   "status": "refused",
+   "code": null,
+   "msg": "It is too heavy for me to carry.",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  }
+ ],
+ "sim_log": {
+  "a": [],
+  "b": []
+ },
+ "world_init": {
+  "a": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "places": {
+  "a": {
+   "url": "http://127.0.0.1:8011",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  },
+  "b": {
+   "url": "http://127.0.0.1:8012",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  }
+ },
+ "name": "c06",
+ "description": "6 infeasible: unknown place",
+ "robots_used": [],
+ "config": "demos/fleet.symbolic.yaml"
+}

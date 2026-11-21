@@ -1,0 +1,20 @@
+RUN two c01 1 two independent goals in parallel
+c01 done terminal 115.2 s [('g1', 'a', 'done'), ('g2', 'b', 'done')] [True, True]
+RUN two c02 2 chain of 3 goals on one object
+c02 done terminal 140.9 s [('g1', 'a', 'done'), ('g2', 'a', 'done'), ('g3', 'a', 'done')] [None, None, True]
+RUN two c03 3 three independent goals in parallel
+c03 done terminal 167.5 s [('g1', 'a', 'done'), ('g2', 'b', 'done'), ('g3', 'b', 'done')] [True, True, True]
+RUN two c04 4 goals that share a place (coffee table)
+c04 done terminal 116.5 s [('g1', 'a', 'done'), ('g2', 'b', 'done')] [True, True]
+RUN two c05 5 mixed: one chain of 2 plus one independent goal
+c05 done terminal 153.5 s [('g1', 'a', 'done'), ('g2', 'a', 'done'), ('g3', 'b', 'done')] [None, True, True]
+RUN two c06 6 infeasible: unknown place
+c06 refused terminal 59.0 s [] []
+RUN two c07 7 one goal fails (nightstand has no free spot), an independent one continues, a dependent one is cancelled
+c07 failed terminal 150.4 s [('g1', 'a', 'failed'), ('g2', 'a', 'canceled'), ('g3', 'b', 'done')] [False, None, True]
+RUN two c08 8 user stop mid-run (stop-all)
+c08 stopped terminal 58.8 s [('g1', 'a', 'failed'), ('g2', 'b', 'failed'), ('g3', 'a', 'canceled')] [False, False, None]
+RUN two c09 9 the robot does not know where the object is: it asks, the scripted person answers
+c09 done terminal 131.6 s [('g1', 'a', 'done')] [None]
+RUN two c10 10 the person rejects at the approval step and asks again
+c10 done terminal 105.7 s [('g1', 'a', 'done')] [True]

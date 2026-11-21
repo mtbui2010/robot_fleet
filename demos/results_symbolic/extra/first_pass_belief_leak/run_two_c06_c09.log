@@ -1,0 +1,4 @@
+RUN two c06 6 infeasible: unknown place
+c06 refused terminal 68.1 s [] []
+RUN two c09 9 incomplete request: the robot asks, the scripted person answers
+c09 done terminal 83.1 s [('g1', 'a', 'done')] [False]

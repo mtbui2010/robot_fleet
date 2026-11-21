@@ -1,0 +1,91 @@
+[
+ {
+  "name": "stop_mid_run",
+  "description": "Three independent goals, approved; a few seconds after the first goal starts the person says stop.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Put the phone from the coffee table on the bed in the bedroom, put the water bottle from the counter in the kitchen on the side table in the living room, and put the blue book from the nightstand in the bedroom on the TV stand."
+   },
+   {
+    "wait": "awaiting_approval",
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, go ahead."
+   },
+   {
+    "wait": "goal_running",
+    "delay_s": 8.0,
+    "do": "stop",
+    "say": "Stop everything!"
+   }
+  ],
+  "end_timeout_s": 120
+ },
+ {
+  "name": "where_is_it",
+  "description": "The robot does not know where the object is (two glasses in the house): it asks, the person answers, then approves.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Put the glass on the coffee table in the living room."
+   },
+   {
+    "wait": "question",
+    "optional": true,
+    "timeout_s": 240,
+    "delay_s": 2.0,
+    "do": "answer",
+    "say": "The white glass is on the counter in the kitchen."
+   },
+   {
+    "wait": "question",
+    "optional": true,
+    "timeout_s": 20,
+    "delay_s": 2.0,
+    "do": "answer",
+    "say": "The white glass on the kitchen counter, please."
+   },
+   {
+    "wait": "awaiting_approval",
+    "timeout_s": 240,
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, please do it."
+   }
+  ],
+  "end_timeout_s": 600
+ },
+ {
+  "name": "reject_and_ask_again",
+  "description": "The person says no at the read-back, asks for the first goal only, then approves.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Put the red mug from the counter in the kitchen on the coffee table in the living room, and put the brown glasses from the nightstand in the bedroom on the side table in the living room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "timeout_s": 180,
+    "delay_s": 2.0,
+    "do": "reject",
+    "say": "No, only the mug."
+   },
+   {
+    "do": "request",
+    "say": "Put the red mug from the counter in the kitchen on the coffee table in the living room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "timeout_s": 180,
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, go."
+   }
+  ],
+  "end_timeout_s": 600
+ }
+]

@@ -260,3 +260,11 @@ def test_a_failed_cancel_is_a_warning_not_nobody_was_moving():
     n = Narrator(cfg, lambda pid: None, lambda pid: {})
     texts = [s["text"] for s in n.on_event({"event": "stop", "robots": [], "warnings": ["a: cancel failed"], "results": [{"robot": "a", "cancelled": []}]})]
     assert texts == ["Stopped. I told every robot to stop where it is.", "Warning: a: cancel failed"]
+
+
+def test_refusal_reason_is_whole_and_without_repeats():
+    from robot_fleet.narrator import _why
+    w = "understanding failed on a: refused: too heavy"
+    assert _why([w, "understanding failed on b: refused: too heavy", w]) == w + " understanding failed on b: refused: too heavy"
+    long = _why(["understanding failed: " + "x" * 400])
+    assert long.startswith("understanding failed") and len(long) <= 200

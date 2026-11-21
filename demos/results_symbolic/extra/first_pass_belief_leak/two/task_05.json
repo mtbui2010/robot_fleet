@@ -1,0 +1,2381 @@
+{
+ "id": "c05",
+ "kind": "5 mixed: one chain of 2 plus one independent goal",
+ "text": "Take the red mug from the counter in the kitchen and put it on the coffee table. Then move the red mug from the coffee table to the side table. Also put the brown glasses from the nightstand in the bedroom on the bed.",
+ "scenario": null,
+ "tag": "two",
+ "start_epoch": 1795243178.1382473,
+ "start_iso": "2026-11-21 15:39:38",
+ "wall_s": 152.0,
+ "ended": "terminal",
+ "plan_state": "done",
+ "plans": [
+  {
+   "plan_id": "p1",
+   "text": "Take the red mug from the counter in the kitchen and put it on the coffee table. Then move the red mug from the coffee table to the side table. Also put the brown glasses from the nightstand in the bedroom on the bed.",
+   "state": "done",
+   "goals": [
+    {
+     "goal_id": "g1",
+     "goal": {
+      "type": "on",
+      "object": "red mug",
+      "from": "counter@kitchen",
+      "to": "coffee_table@living"
+     },
+     "after": [],
+     "robot": "a",
+     "state": "done",
+     "outcome": {
+      "started": true,
+      "status": "success",
+      "code": null,
+      "msg": "",
+      "run_id": "20261121-154028-b577dd",
+      "duration_s": 76.44358686500345
+     },
+     "start_epoch": 1795243228.982,
+     "start_t_s": 50.844,
+     "end_epoch": 1795243305.365,
+     "end_t_s": 127.227,
+     "end_state": "done"
+    },
+    {
+     "goal_id": "g2",
+     "goal": {
+      "type": "on",
+      "object": "red mug",
+      "from": "coffee_table@living",
+      "to": "side_table@living"
+     },
+     "after": [
+      "g1"
+     ],
+     "robot": "a",
+     "state": "done",
+     "outcome": {
+      "started": true,
+      "status": "success",
+      "code": null,
+      "msg": "",
+      "run_id": "20261121-154145-fd4a83",
+      "duration_s": 24.842629332008073
+     },
+     "start_epoch": 1795243305.423,
+     "start_t_s": 127.285,
+     "end_epoch": 1795243330.208,
+     "end_t_s": 152.07,
+     "end_state": "done"
+    },
+    {
+     "goal_id": "g3",
+     "goal": {
+      "type": "on",
+      "object": "brown glasses",
+      "from": "nightstand@bedroom",
+      "to": "bed@bedroom"
+     },
+     "after": [],
+     "robot": "b",
+     "state": "done",
+     "outcome": {
+      "started": true,
+      "status": "success",
+      "code": null,
+      "msg": "",
+      "run_id": "20261121-154028-36341f",
+      "duration_s": 39.007194954989245
+     },
+     "start_epoch": 1795243228.965,
+     "start_t_s": 50.827,
+     "end_epoch": 1795243267.93,
+     "end_t_s": 89.792,
+     "end_state": "done"
+    }
+   ],
+   "questions": [],
+   "warnings": [],
+   "approved_by": "user"
+  }
+ ],
+ "warnings": [],
+ "questions": [],
+ "goal_times": {
+  "p1/g1": {
+   "start_epoch": 1795243228.982,
+   "start_t_s": 50.844,
+   "end_epoch": 1795243305.365,
+   "end_t_s": 127.227,
+   "end_state": "done"
+  },
+  "p1/g2": {
+   "start_epoch": 1795243305.423,
+   "start_t_s": 127.285,
+   "end_epoch": 1795243330.208,
+   "end_t_s": 152.07,
+   "end_state": "done"
+  },
+  "p1/g3": {
+   "start_epoch": 1795243228.965,
+   "start_t_s": 50.827,
+   "end_epoch": 1795243267.93,
+   "end_t_s": 89.792,
+   "end_state": "done"
+  }
+ },
+ "world_at_start": {
+  "a": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "truth": {
+  "objects_after": {
+   "a": {
+    "mug_1": "side_table@living",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   },
+   "b": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "bed@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "checks": [
+   {
+    "goal_id": "g1",
+    "robot": "a",
+    "robot_claim": "done",
+    "object_id": "mug_1",
+    "at": "side_table@living",
+    "expected": "coffee_table@living",
+    "world_check": null,
+    "why": "intermediate goal of a chain: only the last target is checked in the final world"
+   },
+   {
+    "goal_id": "g2",
+    "robot": "a",
+    "robot_claim": "done",
+    "object_id": "mug_1",
+    "at": "side_table@living",
+    "expected": "side_table@living",
+    "world_check": true
+   },
+   {
+    "goal_id": "g3",
+    "robot": "b",
+    "robot_claim": "done",
+    "object_id": "glasses_1",
+    "at": "bed@bedroom",
+    "expected": "bed@bedroom",
+    "world_check": true
+   }
+  ]
+ },
+ "timeline": [
+  {
+   "t_s": 0.092,
+   "who": "user",
+   "text": "Take the red mug from the counter in the kitchen and put it on the coffee table. Then move the red mug from the coffee table to the side table. Also put the brown glasses from the nightstand in the bedroom on the bed.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 0.092,
+   "who": "fleet",
+   "text": "Understood: Take the red mug from the counter in the kitchen and put it on the coffee table. Then move the red mug from the coffee table to the side table. Also put the brown glasses from the nightstand in the bedroom on the bed. I am working out a plan.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 48.781,
+   "who": "fleet",
+   "text": "I plan to move the red mug from the counter in the kitchen to the coffee_table in the living on robot a and move the brown glasses from the nightstand in the bedroom to the bed in the bedroom on robot b in parallel, then move the red mug from the coffee_table in the living to the side_table in the living on robot a. Shall I start?",
+   "plan_id": "p1",
+   "kind": "readback"
+  },
+  {
+   "t_s": 50.783,
+   "who": "user",
+   "text": "Yes, go ahead.",
+   "plan_id": "p1",
+   "kind": "approve"
+  },
+  {
+   "t_s": 50.783,
+   "who": "fleet",
+   "text": "Approved by user. Starting now.",
+   "plan_id": "p1",
+   "kind": "approved"
+  },
+  {
+   "t_s": 50.827,
+   "who": "fleet",
+   "text": "Robot b started: move the brown glasses from the nightstand in the bedroom to the bed in the bedroom.",
+   "plan_id": "p1",
+   "kind": "goal_started"
+  },
+  {
+   "t_s": 50.844,
+   "who": "fleet",
+   "text": "Robot a started: move the red mug from the counter in the kitchen to the coffee_table in the living.",
+   "plan_id": "p1",
+   "kind": "goal_started"
+  },
+  {
+   "t_s": 89.792,
+   "who": "fleet",
+   "text": "Robot b finished: move the brown glasses from the nightstand in the bedroom to the bed in the bedroom.",
+   "plan_id": "p1",
+   "kind": "goal_done"
+  },
+  {
+   "t_s": 127.228,
+   "who": "fleet",
+   "text": "Robot a finished: move the red mug from the counter in the kitchen to the coffee_table in the living.",
+   "plan_id": "p1",
+   "kind": "goal_done"
+  },
+  {
+   "t_s": 127.285,
+   "who": "fleet",
+   "text": "Robot a started: move the red mug from the coffee_table in the living to the side_table in the living.",
+   "plan_id": "p1",
+   "kind": "goal_started"
+  },
+  {
+   "t_s": 152.071,
+   "who": "fleet",
+   "text": "Robot a finished: move the red mug from the coffee_table in the living to the side_table in the living.",
+   "plan_id": "p1",
+   "kind": "goal_done"
+  },
+  {
+   "t_s": 152.071,
+   "who": "fleet",
+   "text": "All done. 3 of 3 goals finished.",
+   "plan_id": "p1",
+   "kind": "plan_done"
+  }
+ ],
+ "states": [
+  {
+   "t_s": 0.092,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "understanding"
+  },
+  {
+   "t_s": 48.781,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": null,
+   "state": "ready",
+   "outcome": null
+  },
+  {
+   "t_s": 48.781,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": null,
+   "state": "pending",
+   "outcome": null
+  },
+  {
+   "t_s": 48.781,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": null,
+   "state": "ready",
+   "outcome": null
+  },
+  {
+   "t_s": 48.781,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "awaiting_approval"
+  },
+  {
+   "t_s": 50.783,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "running"
+  },
+  {
+   "t_s": 50.783,
+   "event": "approved",
+   "plan_id": "p1",
+   "operator": "user"
+  },
+  {
+   "t_s": 50.784,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "busy",
+   "plan_id": "p1",
+   "goal_id": "g1"
+  },
+  {
+   "t_s": 50.784,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 50.784,
+   "event": "robot_state",
+   "robot": "b",
+   "state": "busy",
+   "plan_id": "p1",
+   "goal_id": "g3"
+  },
+  {
+   "t_s": 50.784,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": "b",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 50.784,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 50.784,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": "b",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 50.827,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": "b",
+   "state": "running",
+   "outcome": null
+  },
+  {
+   "t_s": 50.844,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "running",
+   "outcome": null
+  },
+  {
+   "t_s": 89.792,
+   "event": "robot_state",
+   "robot": "b",
+   "state": "idle",
+   "plan_id": null,
+   "goal_id": null
+  },
+  {
+   "t_s": 89.792,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": "b",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154028-36341f",
+    "duration_s": 39.007194954989245
+   }
+  },
+  {
+   "t_s": 89.792,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g3",
+   "robot": "b",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154028-36341f",
+    "duration_s": 39.007194954989245
+   }
+  },
+  {
+   "t_s": 127.227,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "idle",
+   "plan_id": null,
+   "goal_id": null
+  },
+  {
+   "t_s": 127.227,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154028-b577dd",
+    "duration_s": 76.44358686500345
+   }
+  },
+  {
+   "t_s": 127.228,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": null,
+   "state": "ready",
+   "outcome": null
+  },
+  {
+   "t_s": 127.228,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154028-b577dd",
+    "duration_s": 76.44358686500345
+   }
+  },
+  {
+   "t_s": 127.228,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "busy",
+   "plan_id": "p1",
+   "goal_id": "g2"
+  },
+  {
+   "t_s": 127.228,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 127.228,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 127.285,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": "a",
+   "state": "running",
+   "outcome": null
+  },
+  {
+   "t_s": 152.07,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "idle",
+   "plan_id": null,
+   "goal_id": null
+  },
+  {
+   "t_s": 152.07,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154145-fd4a83",
+    "duration_s": 24.842629332008073
+   }
+  },
+  {
+   "t_s": 152.071,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g2",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-154145-fd4a83",
+    "duration_s": 24.842629332008073
+   }
+  },
+  {
+   "t_s": 152.071,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "done"
+  }
+ ],
+ "trace": [
+  {
+   "t_s": 0.202,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 0.203,
+   "robot": "a",
+   "event": "reconcile",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 50.854,
+   "robot": "b",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "blue mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 50.855,
+   "robot": "b",
+   "event": "reconcile",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "blue mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 50.895,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 89.759,
+   "robot": "b",
+   "event": "plan",
+   "steps": [
+    {
+     "action": "MoveTo",
+     "object": "nightstand@bedroom",
+     "grounded": true
+    },
+    {
+     "action": "Find",
+     "object": "brown glasses"
+    },
+    {
+     "action": "Pick",
+     "object": "brown glasses"
+    },
+    {
+     "action": "MoveTo",
+     "object": "bed@bedroom",
+     "grounded": true
+    },
+    {
+     "action": "Place",
+     "object": "bed@bedroom",
+     "grounded": true
+    }
+   ],
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "blue mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.762,
+   "robot": "b",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "nightstand@bedroom",
+   "index": 0,
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.762,
+   "robot": "b",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.767,
+   "robot": "b",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 0,
+   "args": "nightstand@bedroom",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.767,
+   "robot": "b",
+   "event": "step_start",
+   "skill": "find",
+   "action": "Find",
+   "args": "brown glasses",
+   "index": 1,
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.767,
+   "robot": "b",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.784,
+   "robot": "b",
+   "event": "step_done",
+   "skill": "find",
+   "status": "success",
+   "reason": null,
+   "index": 1,
+   "args": "brown glasses",
+   "action": "Find",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": null,
+    "found": "brown glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.784,
+   "robot": "b",
+   "event": "step_start",
+   "skill": "pick",
+   "action": "Pick",
+   "args": "brown glasses",
+   "index": 2,
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_done",
+   "skill": "pick",
+   "status": "success",
+   "reason": null,
+   "index": 2,
+   "args": "brown glasses",
+   "action": "Pick",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": "brown glasses",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "bed@bedroom",
+   "index": 3,
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 3,
+   "args": "bed@bedroom",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "bed@bedroom",
+    "holding": "brown glasses",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_start",
+   "skill": "place",
+   "action": "Place",
+   "args": "bed@bedroom",
+   "index": 4,
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.785,
+   "robot": "b",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.791,
+   "robot": "b",
+   "event": "step_done",
+   "skill": "place",
+   "status": "success",
+   "reason": null,
+   "index": 4,
+   "args": "bed@bedroom",
+   "action": "Place",
+   "world": {
+    "arrived": "bed@bedroom",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.791,
+   "robot": "b",
+   "event": "goal_check",
+   "detail": {
+    "goal": {
+     "type": "on",
+     "object": "brown glasses",
+     "from": "nightstand@bedroom",
+     "to": "bed@bedroom"
+    },
+    "ok": true,
+    "evidence": "the brown glasses is seen on the bed in the bedroom"
+   },
+   "world": {
+    "arrived": "bed@bedroom",
+    "holding": null,
+    "found": "brown glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 89.791,
+   "robot": "b",
+   "event": "done",
+   "status": "success",
+   "code": null,
+   "msg": "",
+   "world": {
+    "arrived": "bed@bedroom",
+    "holding": null,
+    "found": "brown glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on brown glasses nightstand@bedroom bed@bedroom"
+  },
+  {
+   "t_s": 127.203,
+   "robot": "a",
+   "event": "plan",
+   "steps": [
+    {
+     "action": "MoveTo",
+     "object": "counter@kitchen",
+     "grounded": true
+    },
+    {
+     "action": "Find",
+     "object": "red mug"
+    },
+    {
+     "action": "Pick",
+     "object": "red mug"
+    },
+    {
+     "action": "MoveTo",
+     "object": "coffee_table@living",
+     "grounded": true
+    },
+    {
+     "action": "Place",
+     "object": "coffee_table@living",
+     "grounded": true
+    }
+   ],
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": "remote control",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.203,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "counter@kitchen",
+   "index": 0,
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.208,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.208,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 0,
+   "args": "counter@kitchen",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "counter@kitchen",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.208,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "find",
+   "action": "Find",
+   "args": "red mug",
+   "index": 1,
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.209,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.21,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "find",
+   "status": "success",
+   "reason": null,
+   "index": 1,
+   "args": "red mug",
+   "action": "Find",
+   "world": {
+    "arrived": "counter@kitchen",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.212,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "pick",
+   "action": "Pick",
+   "args": "red mug",
+   "index": 2,
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.212,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.214,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "pick",
+   "status": "success",
+   "reason": null,
+   "index": 2,
+   "args": "red mug",
+   "action": "Pick",
+   "world": {
+    "arrived": "counter@kitchen",
+    "holding": "red mug",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.216,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "coffee_table@living",
+   "index": 3,
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.218,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.218,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 3,
+   "args": "coffee_table@living",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": "red mug",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.22,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "place",
+   "action": "Place",
+   "args": "coffee_table@living",
+   "index": 4,
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.221,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.222,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "place",
+   "status": "success",
+   "reason": null,
+   "index": 4,
+   "args": "coffee_table@living",
+   "action": "Place",
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.227,
+   "robot": "a",
+   "event": "goal_check",
+   "detail": {
+    "goal": {
+     "type": "on",
+     "object": "red mug",
+     "from": "counter@kitchen",
+     "to": "coffee_table@living"
+    },
+    "ok": true,
+    "evidence": "the red mug is seen on the coffee_table in the living"
+   },
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.227,
+   "robot": "a",
+   "event": "done",
+   "status": "success",
+   "code": null,
+   "msg": "",
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug counter@kitchen coffee_table@living"
+  },
+  {
+   "t_s": 127.328,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.044,
+   "robot": "a",
+   "event": "plan",
+   "steps": [
+    {
+     "action": "Pick",
+     "object": "red mug"
+    },
+    {
+     "action": "MoveTo",
+     "object": "side_table@living",
+     "grounded": true
+    },
+    {
+     "action": "Place",
+     "object": "side_table@living",
+     "grounded": true
+    }
+   ],
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.044,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "pick",
+   "action": "Pick",
+   "args": "red mug",
+   "index": 0,
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.047,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.049,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "pick",
+   "status": "success",
+   "reason": null,
+   "index": 0,
+   "args": "red mug",
+   "action": "Pick",
+   "world": {
+    "arrived": "coffee_table@living",
+    "holding": "red mug",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.053,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "side_table@living",
+   "index": 1,
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.053,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.055,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 1,
+   "args": "side_table@living",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "side_table@living",
+    "holding": "red mug",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.06,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "place",
+   "action": "Place",
+   "args": "side_table@living",
+   "index": 2,
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.062,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.063,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "place",
+   "status": "success",
+   "reason": null,
+   "index": 2,
+   "args": "side_table@living",
+   "action": "Place",
+   "world": {
+    "arrived": "side_table@living",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.07,
+   "robot": "a",
+   "event": "goal_check",
+   "detail": {
+    "goal": {
+     "type": "on",
+     "object": "red mug",
+     "from": "coffee_table@living",
+     "to": "side_table@living"
+    },
+    "ok": true,
+    "evidence": "the red mug is seen on the side_table in the living"
+   },
+   "world": {
+    "arrived": "side_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  },
+  {
+   "t_s": 152.07,
+   "robot": "a",
+   "event": "done",
+   "status": "success",
+   "code": null,
+   "msg": "",
+   "world": {
+    "arrived": "side_table@living",
+    "holding": null,
+    "found": "red mug",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on red mug coffee_table@living side_table@living"
+  }
+ ],
+ "sim_log": {
+  "a": [
+   {
+    "t_wall": 1795243305.343261,
+    "skill": "move",
+    "args": {
+     "target": "counter@kitchen"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 16.436596,
+    "dur": 16.436596
+   },
+   {
+    "t_wall": 1795243305.3436222,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 16.936596,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795243305.3456924,
+    "skill": "find",
+    "args": {
+     "obj": "red mug"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 21.76822787960043,
+    "dur": 4.8316318796004305
+   },
+   {
+    "t_wall": 1795243305.3495631,
+    "skill": "pick",
+    "args": {
+     "obj": "red mug"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 29.65093091549297,
+    "dur": 7.882703035892539
+   },
+   {
+    "t_wall": 1795243305.3500805,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 30.65093091549297,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243305.3535807,
+    "skill": "move",
+    "args": {
+     "target": "coffee_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 43.97751391549297,
+    "dur": 13.326583
+   },
+   {
+    "t_wall": 1795243305.354117,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 44.47751391549297,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795243305.3548064,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 45.47751391549297,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243305.3579295,
+    "skill": "place",
+    "args": {
+     "target": "coffee_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 54.32404314130728,
+    "dur": 8.846529225814306
+   },
+   {
+    "t_wall": 1795243305.358432,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 55.32404314130728,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243305.3610337,
+    "skill": "find",
+    "args": {
+     "obj": "red mug"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 59.47101183903727,
+    "dur": 4.1469686977299896
+   },
+   {
+    "t_wall": 1795243330.1837854,
+    "skill": "pick",
+    "args": {
+     "obj": "red mug"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 67.09493138506592,
+    "dur": 7.623919546028648
+   },
+   {
+    "t_wall": 1795243330.184226,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 68.09493138506592,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243330.189881,
+    "skill": "move",
+    "args": {
+     "target": "side_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 73.54115638506592,
+    "dur": 5.446225
+   },
+   {
+    "t_wall": 1795243330.1903205,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 74.04115638506592,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795243330.1923585,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 75.04115638506592,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243330.1977932,
+    "skill": "place",
+    "args": {
+     "target": "side_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 84.28790793346698,
+    "dur": 9.246751548401058
+   },
+   {
+    "t_wall": 1795243330.1991313,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 85.28790793346698,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243330.2032013,
+    "skill": "find",
+    "args": {
+     "obj": "red mug"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 90.86166297960547,
+    "dur": 5.573755046138489
+   }
+  ],
+  "b": [
+   {
+    "t_wall": 1795243267.897866,
+    "skill": "move",
+    "args": {
+     "target": "nightstand@bedroom"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 8.961263,
+    "dur": 8.961263
+   },
+   {
+    "t_wall": 1795243267.8984497,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 9.461263,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795243267.9033036,
+    "skill": "find",
+    "args": {
+     "obj": "brown glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 15.009132444437768,
+    "dur": 5.547869444437767
+   },
+   {
+    "t_wall": 1795243267.9078202,
+    "skill": "pick",
+    "args": {
+     "obj": "brown glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 23.267761807096022,
+    "dur": 8.258629362658253
+   },
+   {
+    "t_wall": 1795243267.9081879,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 24.267761807096022,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243267.915255,
+    "skill": "move",
+    "args": {
+     "target": "bed@bedroom"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 28.15863480709602,
+    "dur": 3.890873
+   },
+   {
+    "t_wall": 1795243267.9156787,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 28.65863480709602,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795243267.9166315,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 29.65863480709602,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243267.920478,
+    "skill": "place",
+    "args": {
+     "target": "bed@bedroom"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 39.36221515130523,
+    "dur": 9.70358034420921
+   },
+   {
+    "t_wall": 1795243267.9208815,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 40.36221515130523,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795243267.9267936,
+    "skill": "find",
+    "args": {
+     "obj": "brown glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 46.206898511144765,
+    "dur": 5.844683359839534
+   }
+  ]
+ },
+ "world_init": {
+  "a": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "places": {
+  "a": {
+   "url": "http://127.0.0.1:8011",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  },
+  "b": {
+   "url": "http://127.0.0.1:8012",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  }
+ },
+ "name": "c05",
+ "description": "5 mixed: one chain of 2 plus one independent goal",
+ "robots_used": [
+  "a",
+  "b"
+ ],
+ "config": "demos/fleet.symbolic.yaml"
+}

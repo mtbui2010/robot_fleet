@@ -1,0 +1,53 @@
+[
+ {
+  "id": "c01",
+  "kind": "1 two independent goals in parallel",
+  "text": "Put the red mug from the counter in the kitchen on the coffee table in the living room, and put the brown glasses from the nightstand in the bedroom on the side table in the living room."
+ },
+ {
+  "id": "c02",
+  "kind": "2 chain of 3 goals on one object",
+  "text": "Take the red book from the coffee table and put it on the armchair. Then move the red book from the armchair to the side table. Then move the red book from the side table to the bed in the bedroom."
+ },
+ {
+  "id": "c03",
+  "kind": "3 three independent goals in parallel",
+  "text": "Put the phone from the coffee table on the bed in the bedroom, put the water bottle from the counter in the kitchen on the side table in the living room, and put the blue book from the nightstand in the bedroom on the TV stand."
+ },
+ {
+  "id": "c04",
+  "kind": "4 goals that share a place (coffee table)",
+  "text": "Put the remote from the coffee table on the armchair, and put the blue mug from the top shelf in the kitchen on the coffee table."
+ },
+ {
+  "id": "c05",
+  "kind": "5 mixed: one chain of 2 plus one independent goal",
+  "text": "Take the red mug from the counter in the kitchen and put it on the coffee table. Then move the red mug from the coffee table to the side table. Also put the brown glasses from the nightstand in the bedroom on the bed."
+ },
+ {
+  "id": "c06",
+  "kind": "6 infeasible: unknown place",
+  "text": "Put the red mug from the counter in the kitchen on the table in the garden.",
+  "expect_refusal": true
+ },
+ {
+  "id": "c07",
+  "kind": "7 one goal fails (nightstand has no free spot), an independent one continues, a dependent one is cancelled",
+  "text": "Put the red mug from the counter in the kitchen on the nightstand in the bedroom. Then move the red mug from the nightstand to the bed. Also put the remote from the coffee table on the TV stand."
+ },
+ {
+  "id": "c08",
+  "kind": "8 user stop mid-run (stop-all)",
+  "scenario": "stop_mid_run"
+ },
+ {
+  "id": "c09",
+  "kind": "9 the robot does not know where the object is: it asks, the scripted person answers",
+  "scenario": "where_is_it"
+ },
+ {
+  "id": "c10",
+  "kind": "10 the person rejects at the approval step and asks again",
+  "scenario": "reject_and_ask_again"
+ }
+]

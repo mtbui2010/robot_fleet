@@ -1,0 +1,1546 @@
+{
+ "id": "c09",
+ "kind": "9 incomplete request: the robot asks, the scripted person answers",
+ "text": "An incomplete request (where is the object, where is the person?): the robot asks, the person answers, then approves.",
+ "scenario": "missing_where",
+ "tag": "two",
+ "start_epoch": 1795245347.5154593,
+ "start_iso": "2026-11-21 16:15:47",
+ "wall_s": 214.1,
+ "ended": "terminal",
+ "plan_state": "done",
+ "plans": [
+  {
+   "plan_id": "p1",
+   "text": "Bring me my glasses.",
+   "state": "done",
+   "goals": [
+    {
+     "goal_id": "g1",
+     "goal": {
+      "type": "on",
+      "object": "glasses",
+      "from": "",
+      "to": "spot within your reach"
+     },
+     "after": [],
+     "robot": "a",
+     "state": "done",
+     "outcome": {
+      "started": true,
+      "status": "success",
+      "code": null,
+      "msg": "",
+      "run_id": "20261121-161757-dabc31",
+      "duration_s": 84.41286239901092
+     },
+     "start_epoch": 1795245477.357,
+     "start_t_s": 129.842,
+     "end_epoch": 1795245561.71,
+     "end_t_s": 214.195,
+     "end_state": "done"
+    }
+   ],
+   "questions": [],
+   "warnings": [],
+   "approved_by": "user"
+  }
+ ],
+ "warnings": [],
+ "questions": [],
+ "goal_times": {
+  "p1/g1": {
+   "start_epoch": 1795245477.357,
+   "start_t_s": 129.842,
+   "end_epoch": 1795245561.71,
+   "end_t_s": 214.195,
+   "end_state": "done"
+  }
+ },
+ "world_at_start": {
+  "a": {
+   "reset_ok": true,
+   "belief_before_reset": {
+    "arrived": "dock@living",
+    "found": null,
+    "holding": null,
+    "opened": [],
+    "on": []
+   },
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "belief_before_reset": {
+    "arrived": "dock@living",
+    "found": null,
+    "holding": null,
+    "opened": [],
+    "on": []
+   },
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "truth": {
+  "objects_after": {
+   "a": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "side_table@living",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   },
+   "b": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "tv_stand@living",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "checks": [
+   {
+    "goal_id": "g1",
+    "robot": "a",
+    "robot_claim": "done",
+    "object_id": "glasses_1",
+    "at": "side_table@living",
+    "expected": "spot within your reach",
+    "world_check": false
+   }
+  ]
+ },
+ "timeline": [
+  {
+   "t_s": 0.111,
+   "who": "user",
+   "text": "Bring me my glasses.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 0.111,
+   "who": "fleet",
+   "text": "Understood: Bring me my glasses. I am working out a plan.",
+   "plan_id": "p1",
+   "kind": "request"
+  },
+  {
+   "t_s": 127.769,
+   "who": "fleet",
+   "text": "I plan to put the glasses on the spot within your reach on robot a. Shall I start?",
+   "plan_id": "p1",
+   "kind": "readback"
+  },
+  {
+   "t_s": 127.78,
+   "who": "system",
+   "text": "(turn skipped: answer 'They are on the nightstand in the bedroom. Please put them on the armchair in the living room.': nothing to wait for: question)",
+   "plan_id": "p1",
+   "kind": "skipped"
+  },
+  {
+   "t_s": 127.78,
+   "who": "system",
+   "text": "(turn skipped: answer 'I am on the armchair in the living room.': nothing to wait for: question)",
+   "plan_id": "p1",
+   "kind": "skipped"
+  },
+  {
+   "t_s": 129.782,
+   "who": "user",
+   "text": "Yes, please do it.",
+   "plan_id": "p1",
+   "kind": "approve"
+  },
+  {
+   "t_s": 129.782,
+   "who": "fleet",
+   "text": "Approved by user. Starting now.",
+   "plan_id": "p1",
+   "kind": "approved"
+  },
+  {
+   "t_s": 129.842,
+   "who": "fleet",
+   "text": "Robot a started: put the glasses on the spot within your reach.",
+   "plan_id": "p1",
+   "kind": "goal_started"
+  },
+  {
+   "t_s": 214.195,
+   "who": "fleet",
+   "text": "Robot a finished: put the glasses on the spot within your reach.",
+   "plan_id": "p1",
+   "kind": "goal_done"
+  },
+  {
+   "t_s": 214.195,
+   "who": "fleet",
+   "text": "All done. 1 of 1 goals finished.",
+   "plan_id": "p1",
+   "kind": "plan_done"
+  }
+ ],
+ "states": [
+  {
+   "t_s": 0.111,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "understanding"
+  },
+  {
+   "t_s": 127.769,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": null,
+   "state": "ready",
+   "outcome": null
+  },
+  {
+   "t_s": 127.769,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "awaiting_approval"
+  },
+  {
+   "t_s": 129.782,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "running"
+  },
+  {
+   "t_s": 129.782,
+   "event": "approved",
+   "plan_id": "p1",
+   "operator": "user"
+  },
+  {
+   "t_s": 129.782,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "busy",
+   "plan_id": "p1",
+   "goal_id": "g1"
+  },
+  {
+   "t_s": 129.782,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 129.782,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "released",
+   "outcome": null
+  },
+  {
+   "t_s": 129.842,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "running",
+   "outcome": null
+  },
+  {
+   "t_s": 214.195,
+   "event": "robot_state",
+   "robot": "a",
+   "state": "idle",
+   "plan_id": null,
+   "goal_id": null
+  },
+  {
+   "t_s": 214.195,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-161757-dabc31",
+    "duration_s": 84.41286239901092
+   }
+  },
+  {
+   "t_s": 214.195,
+   "event": "goal_state",
+   "plan_id": "p1",
+   "goal_id": "g1",
+   "robot": "a",
+   "state": "done",
+   "outcome": {
+    "started": true,
+    "status": "success",
+    "code": null,
+    "msg": "",
+    "run_id": "20261121-161757-dabc31",
+    "duration_s": 84.41286239901092
+   }
+  },
+  {
+   "t_s": 214.195,
+   "event": "plan_state",
+   "plan_id": "p1",
+   "state": "done"
+  }
+ ],
+ "trace": [
+  {
+   "t_s": 0.219,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "understand"
+  },
+  {
+   "t_s": 129.883,
+   "robot": "a",
+   "event": "task_start",
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.16,
+   "robot": "a",
+   "event": "plan",
+   "steps": [
+    {
+     "action": "MoveTo",
+     "object": "nightstand@bedroom",
+     "grounded": true
+    },
+    {
+     "action": "Find",
+     "object": "glasses"
+    },
+    {
+     "action": "Pick",
+     "object": "glasses"
+    },
+    {
+     "action": "MoveTo",
+     "object": "spot within your reach",
+     "grounded": true
+    },
+    {
+     "action": "Place",
+     "object": "spot within your reach",
+     "grounded": true
+    }
+   ],
+   "world": {
+    "arrived": "dock@living",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.163,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "nightstand@bedroom",
+   "index": 0,
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.164,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.168,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 0,
+   "args": "nightstand@bedroom",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.168,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "find",
+   "action": "Find",
+   "args": "glasses",
+   "index": 1,
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.168,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.172,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "find",
+   "status": "success",
+   "reason": null,
+   "index": 1,
+   "args": "glasses",
+   "action": "Find",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": null,
+    "found": "glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.175,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "pick",
+   "action": "Pick",
+   "args": "glasses",
+   "index": 2,
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.176,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.177,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "pick",
+   "status": "success",
+   "reason": null,
+   "index": 2,
+   "args": "glasses",
+   "action": "Pick",
+   "world": {
+    "arrived": "nightstand@bedroom",
+    "holding": "glasses",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.18,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "move",
+   "action": "MoveTo",
+   "args": "spot within your reach",
+   "index": 3,
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.187,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.187,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "move",
+   "status": "success",
+   "reason": null,
+   "index": 3,
+   "args": "spot within your reach",
+   "action": "MoveTo",
+   "world": {
+    "arrived": "spot within your reach",
+    "holding": "glasses",
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.187,
+   "robot": "a",
+   "event": "step_start",
+   "skill": "place",
+   "action": "Place",
+   "args": "spot within your reach",
+   "index": 4,
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.188,
+   "robot": "a",
+   "event": "step_verify",
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.189,
+   "robot": "a",
+   "event": "step_done",
+   "skill": "place",
+   "status": "success",
+   "reason": null,
+   "index": 4,
+   "args": "spot within your reach",
+   "action": "Place",
+   "world": {
+    "arrived": "spot within your reach",
+    "holding": null,
+    "found": null,
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.195,
+   "robot": "a",
+   "event": "goal_check",
+   "detail": {
+    "goal": {
+     "type": "on",
+     "object": "glasses",
+     "from": "nightstand@bedroom",
+     "to": "spot within your reach"
+    },
+    "ok": true,
+    "evidence": "the glasses is seen on the spot within your reach"
+   },
+   "world": {
+    "arrived": "spot within your reach",
+    "holding": null,
+    "found": "glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  },
+  {
+   "t_s": 214.195,
+   "robot": "a",
+   "event": "done",
+   "status": "success",
+   "code": null,
+   "msg": "",
+   "world": {
+    "arrived": "spot within your reach",
+    "holding": null,
+    "found": "glasses",
+    "opened": [],
+    "on": []
+   },
+   "via": "run_goal",
+   "goal_text": "on glasses spot within your reach"
+  }
+ ],
+ "sim_log": {
+  "a": [
+   {
+    "t_wall": 1795245475.2831059,
+    "skill": "find",
+    "args": {
+     "obj": "glasses"
+    },
+    "ok": false,
+    "code": "FailureCode.ABSENT",
+    "msg": "glasses_1 not found",
+    "t_sim": 3.3442563626222,
+    "dur": 3.3442563626222
+   },
+   {
+    "t_wall": 1795245561.6779695,
+    "skill": "move",
+    "args": {
+     "target": "nightstand@bedroom"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 12.305519362622201,
+    "dur": 8.961263
+   },
+   {
+    "t_wall": 1795245561.6788797,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 12.805519362622201,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795245561.6816826,
+    "skill": "find",
+    "args": {
+     "obj": "glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 18.584994933857516,
+    "dur": 5.7794755712353165
+   },
+   {
+    "t_wall": 1795245561.6893654,
+    "skill": "pick",
+    "args": {
+     "obj": "glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 28.240344889753146,
+    "dur": 9.65534995589563
+   },
+   {
+    "t_wall": 1795245561.690368,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 29.240344889753146,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245561.695463,
+    "skill": "move",
+    "args": {
+     "target": "side_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 44.76592388975315,
+    "dur": 15.525579
+   },
+   {
+    "t_wall": 1795245561.6962168,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 45.26592388975315,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795245561.6971295,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 46.26592388975315,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245561.701211,
+    "skill": "place",
+    "args": {
+     "target": "side_table@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 55.512675438154204,
+    "dur": 9.246751548401058
+   },
+   {
+    "t_wall": 1795245561.7026112,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 56.512675438154204,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245561.7058637,
+    "skill": "find",
+    "args": {
+     "obj": "glasses"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 60.169120468332906,
+    "dur": 3.6564450301787055
+   }
+  ],
+  "b": [
+   {
+    "t_wall": 1795245451.9712653,
+    "skill": "move",
+    "args": {
+     "target": "nightstand@bedroom"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 8.961263,
+    "dur": 8.961263
+   },
+   {
+    "t_wall": 1795245451.9715374,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 9.461263,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795245451.9739678,
+    "skill": "find",
+    "args": {
+     "obj": "blue book"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 13.061795525656105,
+    "dur": 3.600532525656104
+   },
+   {
+    "t_wall": 1795245451.9815195,
+    "skill": "pick",
+    "args": {
+     "obj": "blue book"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 21.917045097838752,
+    "dur": 8.855249572182645
+   },
+   {
+    "t_wall": 1795245451.9817562,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 22.917045097838752,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245451.985364,
+    "skill": "move",
+    "args": {
+     "target": "tv_stand@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 35.15373609783875,
+    "dur": 12.236691
+   },
+   {
+    "t_wall": 1795245451.9855914,
+    "skill": "pose",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 35.65373609783875,
+    "dur": 0.5
+   },
+   {
+    "t_wall": 1795245451.9863873,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 36.65373609783875,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245451.994789,
+    "skill": "place",
+    "args": {
+     "target": "tv_stand@living"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 46.51221867206304,
+    "dur": 9.858482574224292
+   },
+   {
+    "t_wall": 1795245451.9950697,
+    "skill": "grasp_check",
+    "args": {},
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 47.51221867206304,
+    "dur": 1.0
+   },
+   {
+    "t_wall": 1795245451.9973857,
+    "skill": "find",
+    "args": {
+     "obj": "blue book"
+    },
+    "ok": true,
+    "code": "",
+    "msg": "ok",
+    "t_sim": 52.575829353734235,
+    "dur": 5.06361068167119
+   }
+  ]
+ },
+ "world_init": {
+  "a": {
+   "reset_ok": true,
+   "belief_before_reset": {
+    "arrived": "dock@living",
+    "found": null,
+    "holding": null,
+    "opened": [],
+    "on": []
+   },
+   "profile": "ideal",
+   "seed": 1,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  },
+  "b": {
+   "reset_ok": true,
+   "belief_before_reset": {
+    "arrived": "dock@living",
+    "found": null,
+    "holding": null,
+    "opened": [],
+    "on": []
+   },
+   "profile": "ideal",
+   "seed": 2,
+   "world": "senior_flat",
+   "objects_before": {
+    "mug_1": "counter@kitchen",
+    "mug_2": "shelf@kitchen",
+    "glass_1": "counter@kitchen",
+    "glass_2": "shelf@kitchen",
+    "kitchen_knife_1": "drawer@kitchen",
+    "spoon_1": "drawer@kitchen",
+    "milk_1": "fridge@kitchen",
+    "apple_1": "fridge@kitchen",
+    "bleach_1": "sink_cabinet@kitchen",
+    "medicine_bottle_1": "nightstand@bedroom",
+    "medicine_bottle_2": "nightstand@bedroom",
+    "glasses_1": "nightstand@bedroom",
+    "remote_1": "coffee_table@living",
+    "phone_1": "coffee_table@living",
+    "book_1": "coffee_table@living",
+    "book_2": "nightstand@bedroom",
+    "towel_1": "wardrobe@bedroom",
+    "socks_1": "dresser@bedroom",
+    "keys_1": "shoe_cabinet@living",
+    "candle_1": "tv_stand@living",
+    "water_bottle_1": "counter@kitchen",
+    "houseplant_1": "tv_stand@living",
+    "tv_1": "tv_stand@living"
+   }
+  }
+ },
+ "places": {
+  "a": {
+   "url": "http://127.0.0.1:8011",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  },
+  "b": {
+   "url": "http://127.0.0.1:8012",
+   "world": "senior_flat",
+   "env_places": [
+    "armchair@living",
+    "bed@bedroom",
+    "coffee_table@living",
+    "counter@kitchen",
+    "dock@living",
+    "drawer@kitchen",
+    "dresser@bedroom",
+    "floor@bedroom",
+    "floor@kitchen",
+    "floor@living",
+    "fridge@kitchen",
+    "kitchen_sink@kitchen",
+    "microwave@kitchen",
+    "nightstand@bedroom",
+    "shelf@kitchen",
+    "shoe_cabinet@living",
+    "side_table@living",
+    "sink_cabinet@kitchen",
+    "stove@kitchen",
+    "tv_stand@living",
+    "wardrobe@bedroom",
+    "spot within your reach"
+   ],
+   "site": "default",
+   "house": {
+    "source": "/media/keti/workdir/remote_dir/symbolic_robot/symbolic_robot/domains/home/houses/senior_flat.yaml",
+    "rooms": {
+     "living": {
+      "rect": [
+       0,
+       0,
+       5,
+       4
+      ],
+      "name": "living room"
+     },
+     "kitchen": {
+      "rect": [
+       5,
+       0,
+       8,
+       4
+      ],
+      "name": "kitchen"
+     },
+     "bedroom": {
+      "rect": [
+       0,
+       4,
+       4,
+       7
+      ],
+      "name": "bedroom"
+     }
+    },
+    "doors": [
+     {
+      "rooms": [
+       "living",
+       "kitchen"
+      ],
+      "at": [
+       5.0,
+       2.0
+      ],
+      "width_m": 0.9
+     },
+     {
+      "rooms": [
+       "living",
+       "bedroom"
+      ],
+      "at": [
+       2.6,
+       4.0
+      ],
+      "width_m": 0.8
+     }
+    ],
+    "robot": {
+     "start": "dock@living",
+     "dock": "dock@living"
+    },
+    "places": {
+     "armchair@living": {
+      "pos": [
+       1.9,
+       1.0
+      ],
+      "room": "living",
+      "kind": "seat",
+      "name": "armchair"
+     },
+     "coffee_table@living": {
+      "pos": [
+       3.0,
+       1.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "coffee table"
+     },
+     "side_table@living": {
+      "pos": [
+       1.4,
+       1.5
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "side table"
+     },
+     "tv_stand@living": {
+      "pos": [
+       4.2,
+       3.2
+      ],
+      "room": "living",
+      "kind": "surface",
+      "name": "TV stand"
+     },
+     "shoe_cabinet@living": {
+      "pos": [
+       4.3,
+       0.7
+      ],
+      "room": "living",
+      "kind": "container",
+      "name": "shoe cabinet"
+     },
+     "dock@living": {
+      "pos": [
+       2.2,
+       3.3
+      ],
+      "room": "living",
+      "kind": "dock",
+      "name": "charging dock"
+     },
+     "counter@kitchen": {
+      "pos": [
+       6.4,
+       0.8
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "counter"
+     },
+     "stove@kitchen": {
+      "pos": [
+       7.3,
+       1.6
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "stove"
+     },
+     "fridge@kitchen": {
+      "pos": [
+       7.2,
+       3.2
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "fridge"
+     },
+     "microwave@kitchen": {
+      "pos": [
+       6.0,
+       3.3
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "microwave"
+     },
+     "drawer@kitchen": {
+      "pos": [
+       5.6,
+       0.9
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "kitchen drawer"
+     },
+     "shelf@kitchen": {
+      "pos": [
+       7.3,
+       2.5
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "top shelf"
+     },
+     "kitchen_sink@kitchen": {
+      "pos": [
+       7.1,
+       0.7
+      ],
+      "room": "kitchen",
+      "kind": "surface",
+      "name": "kitchen sink"
+     },
+     "sink_cabinet@kitchen": {
+      "pos": [
+       6.4,
+       1.5
+      ],
+      "room": "kitchen",
+      "kind": "container",
+      "name": "cabinet under the sink"
+     },
+     "bed@bedroom": {
+      "pos": [
+       2.0,
+       6.0
+      ],
+      "room": "bedroom",
+      "kind": "seat",
+      "name": "bed"
+     },
+     "nightstand@bedroom": {
+      "pos": [
+       1.15,
+       5.2
+      ],
+      "room": "bedroom",
+      "kind": "surface",
+      "name": "nightstand"
+     },
+     "dresser@bedroom": {
+      "pos": [
+       3.4,
+       4.8
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "dresser"
+     },
+     "wardrobe@bedroom": {
+      "pos": [
+       3.4,
+       6.3
+      ],
+      "room": "bedroom",
+      "kind": "container",
+      "name": "wardrobe"
+     }
+    },
+    "note": "coordinates in metres, pos = the robot's approach pose (declared in the house file)"
+   }
+  }
+ },
+ "name": "missing_where",
+ "description": "An incomplete request (where is the object, where is the person?): the robot asks, the person answers, then approves.",
+ "robots_used": [
+  "a"
+ ],
+ "config": "demos/fleet.symbolic.yaml"
+}

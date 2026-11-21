@@ -227,8 +227,9 @@ class Orchestrator:
             self._robot_says(plan.plan_id, rid, ev)
             if kind == "understand":
                 goals = ev.get("goals") or []
-            elif kind in ("clarify", "ask", "question") and goals:
+            elif kind in ("clarify", "ask", "question") and goals and ev.get("kind") in (None, "", "confirm"):
                 break       # goals in hand: this is the robot's read-back ("Is that right?"), not a question; closing the socket ends its run
+                # (a clarify of another kind, e.g. `where_source` "I don't see the mug here. Where is it?", is a real question even after the goals)
             elif kind in ("clarify", "ask", "question"):
                 q = str(ev.get("question") or ev.get("text") or "")
                 plan.questions.append(q)

@@ -1,0 +1,12 @@
+RUN one c01 1 two independent goals in parallel
+c01 done terminal 149.8 s [('g1', 'a', 'done'), ('g2', 'a', 'done')] [True, True]
+RUN one c02 2 chain of 3 goals on one object
+c02 done terminal 138.9 s [('g1', 'a', 'done'), ('g2', 'a', 'done'), ('g3', 'a', 'done')] [None, None, True]
+RUN one c03 3 three independent goals in parallel
+c03 done terminal 166.2 s [('g1', 'a', 'done'), ('g2', 'a', 'done'), ('g3', 'a', 'done')] [True, True, True]
+RUN one c04 4 goals that share a place (coffee table)
+c04 done terminal 116.6 s [('g1', 'a', 'done'), ('g2', 'a', 'done')] [True, True]
+RUN one c05 5 mixed: one chain of 2 plus one independent goal
+c05 done terminal 152.2 s [('g1', 'a', 'done'), ('g2', 'a', 'done'), ('g3', 'a', 'done')] [None, True, True]
+RUN one c07 7 one goal fails (nightstand has no free spot), an independent one continues, a dependent one is cancelled
+c07 failed terminal 354.4 s [('g1', 'a', 'failed'), ('g2', 'a', 'canceled'), ('g3', 'a', 'failed')] [False, None, False]

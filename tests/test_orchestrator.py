@@ -293,3 +293,25 @@ async def test_the_key_sent_to_a_robot_is_unique_per_manager_process():
         seen.append([r["plan_id"] for r in a.refs])
         await orch.close()
     assert len(seen[0]) == 1 and len(seen[1]) == 1 and seen[0] != seen[1] and seen[0][0].endswith("-p1")
+
+
+@pytest.mark.anyio
+async def test_a_question_after_the_goals_is_relayed_when_the_robot_marks_it_as_a_question():
+    """The real robot sends `understand` with goals and THEN asks `where_source` ("Where is it?"): not the read-back (kind confirm), a question."""
+    a = FakeSpoke("a", places=["table@room"])
+    seen = []
+
+    async def understand(text, lang="en"):
+        yield {"event": "understand", "goals": [goal("cup", "", "y@r")]}
+        yield {"event": "clarify", "question": "I don't see the cup here. Where is it?", "kind": "where_source"}
+        await asyncio.sleep(0.2)
+        yield {"event": "understand", "goals": [goal("cup", "x@r", "y@r")]}
+        yield {"event": "clarify", "question": "I will put the cup on y. Is that right?", "kind": "confirm"}
+        await asyncio.sleep(30)
+    a.understand = understand
+    orch, hub = make({"a": a})
+    pid = await orch.submit("go")
+    plan = await orch.wait(pid, 3, until={PlanState.AWAITING_APPROVAL})
+    assert plan.questions == ["I don't see the cup here. Where is it?"]
+    assert plan.state == PlanState.AWAITING_APPROVAL and plan.nodes["g1"].goal.from_ == "x@r"
+    await orch.close()

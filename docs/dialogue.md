@@ -29,3 +29,5 @@ Output `demos/results/dialogue_<name>.json`:
  "plans":    [plan views at the end]}
 ```
 `t_s` is seconds since the manager was built (monotonic). Tests: `tests/test_dialogue.py` (FakeSpoke, one robot asks one question). Not run on real or simulated robots yet.
+
+A robot question that comes after the goals (clarify `kind: where_source`) is relayed as a question; only a clarify with `kind: confirm` (or without a kind) after the goals is the robot's read-back and is ignored. Symbolic-robot cases: `demos/symbolic_setup.md`.

@@ -1,0 +1,29 @@
+# The same, ONE symbolic robot (a), for the comparison.
+source: "symbolic_robot home domain, house senior_flat: places of symbolic_robot/domains/home/houses/senior_flat.yaml (the ENV keys are the place ids, as GET /robot/manifest lists them); written 2026-11-21 for the framework check"
+robots:
+  - id: a
+    url: http://127.0.0.1:8011      # symbolic_robot home server (see symbolic_setup.md)
+    real: false
+places:                             # logical place -> ENV key of each robot (both robots: the same house layout, two separate worlds)
+  living_armchair: {a: "armchair@living"}
+  living_coffee_table: {a: "coffee_table@living"}
+  living_side_table: {a: "side_table@living"}
+  living_tv_stand: {a: "tv_stand@living"}
+  living_shoe_cabinet: {a: "shoe_cabinet@living"}
+  kitchen_counter: {a: "counter@kitchen"}
+  kitchen_shelf: {a: "shelf@kitchen"}
+  kitchen_drawer: {a: "drawer@kitchen"}
+  kitchen_fridge: {a: "fridge@kitchen"}
+  kitchen_stove: {a: "stove@kitchen"}
+  kitchen_sink: {a: "kitchen_sink@kitchen"}
+  kitchen_microwave: {a: "microwave@kitchen"}
+  bedroom_bed: {a: "bed@bedroom"}
+  bedroom_nightstand: {a: "nightstand@bedroom"}
+  bedroom_dresser: {a: "dresser@bedroom"}
+  bedroom_wardrobe: {a: "wardrobe@bedroom"}
+exclusive: [kitchen_counter, living_coffee_table, bedroom_nightstand, kitchen_fridge]   # assumed: surfaces / containers two robots must not use at once
+policy:
+  on_fail: continue_independent
+  approval: auto                    # allowed: both robots are real: false
+  understand_with: first_idle
+  sticky_chains: true            # two separate worlds: a chain on one object stays on one robot
