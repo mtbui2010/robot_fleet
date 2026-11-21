@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import secrets
 import time
 from typing import Any, Optional
 
@@ -76,6 +77,9 @@ class Orchestrator:
         self._liveness_task: Optional[asyncio.Task] = None
         self._pubstate: dict[str, PlanState] = {}
         self._n = 0
+        # plan ids repeat (p1, p2 ...) in every manager process; a robot keeps its ledger of keys, so the key sent to it carries this
+        # per-process token (without it a second run with the same ids was answered 'duplicate' or 'conflict' by the robot)
+        self._token = secrets.token_hex(3)
         self.narrator = Narrator(cfg, self._voice_plan, self._voice_cands)
 
     # ---------------------------------------------------------------- events
@@ -353,7 +357,7 @@ class Orchestrator:
 
     async def _run_goal(self, plan: Plan, rel: Release) -> None:
         node = plan.nodes[rel.goal_id]
-        ref = {"plan_id": plan.plan_id, "goal_id": rel.goal_id, "attempt": rel.attempt, "hash": self.goal_hash(node.goal)}
+        ref = {"plan_id": f"{self._token}-{plan.plan_id}", "goal_id": rel.goal_id, "attempt": rel.attempt, "hash": self.goal_hash(node.goal)}
         t0 = self.clock()
         outcome: Optional[Outcome] = None
         try:

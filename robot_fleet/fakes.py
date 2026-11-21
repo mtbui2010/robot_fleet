@@ -31,6 +31,7 @@ class FakeSpoke:
         self._answered = asyncio.Event()
         self.reachable = True                        # set False to simulate a lost robot
         self.calls: list[tuple] = []
+        self.refs: list[dict] = []
         self.active: Optional[str] = None            # goal_id being run
 
     def _check_reachable(self) -> None:
@@ -74,6 +75,7 @@ class FakeSpoke:
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         gid = ref.get("goal_id", "")
         self.calls.append(("run_goal", gid, ref.get("attempt")))
+        self.refs.append(dict(ref))
         if not self.reachable or self.busy:
             yield {"event": "refused", "reason": "busy" if self.reachable else "unreachable"}
             return

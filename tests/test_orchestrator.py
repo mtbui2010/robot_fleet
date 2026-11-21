@@ -277,3 +277,19 @@ async def test_understanding_failing_everywhere_is_refused_with_the_reason():
     plan = await orch.wait(pid, 3, until={PlanState.REFUSED})
     assert plan.state == PlanState.REFUSED and any("model down" in w for w in plan.warnings)
     await orch.close()
+
+
+@pytest.mark.anyio
+async def test_the_key_sent_to_a_robot_is_unique_per_manager_process():
+    """Two manager processes both name their first plan p1; the robot's key ledger must not see the same plan_id twice."""
+    seen = []
+    for _ in range(2):
+        a = FakeSpoke("a", places=["table@room"], understand_goals=[goal("cup", "x@r", "y@r")])
+        orch, hub = make({"a": a})
+        pid = await orch.submit("go")
+        await orch.wait(pid, 3, until={PlanState.AWAITING_APPROVAL})
+        await orch.approve(pid, "op")
+        await orch.wait(pid, 5)
+        seen.append([r["plan_id"] for r in a.refs])
+        await orch.close()
+    assert len(seen[0]) == 1 and len(seen[1]) == 1 and seen[0] != seen[1] and seen[0][0].endswith("-p1")
