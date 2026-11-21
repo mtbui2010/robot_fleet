@@ -246,3 +246,17 @@ async def test_a_voice_that_raises_never_breaks_the_manager():
     pid = await to_approval(orch)
     assert orch.plans[pid].state == PlanState.AWAITING_APPROVAL and hub.of("voice_error")
     await orch.close()
+
+
+def test_a_request_that_ends_with_a_period_is_not_read_back_with_two():
+    cfg = FleetConfig(source="t", robots=[{"id": "a", "url": "http://x", "real": False}])
+    n = Narrator(cfg, lambda pid: {"text": "Put the cup away. ", "goals": [], "lang": "en"}, lambda pid: {})
+    assert n.on_event({"event": "plan_state", "plan_id": "p1", "state": "understanding"})[0]["text"] == \
+        "Understood: Put the cup away. I am working out a plan."
+
+
+def test_a_failed_cancel_is_a_warning_not_nobody_was_moving():
+    cfg = FleetConfig(source="t", robots=[{"id": "a", "url": "http://x", "real": False}])
+    n = Narrator(cfg, lambda pid: None, lambda pid: {})
+    texts = [s["text"] for s in n.on_event({"event": "stop", "robots": [], "warnings": ["a: cancel failed"], "results": [{"robot": "a", "cancelled": []}]})]
+    assert texts == ["Stopped. I told every robot to stop where it is.", "Warning: a: cancel failed"]

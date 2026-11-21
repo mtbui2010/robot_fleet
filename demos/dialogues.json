@@ -1,0 +1,81 @@
+[
+ {
+  "name": "clear_two_goals",
+  "description": "A clear request of two independent goals: the fleet reads the plan back, the person approves, progress is told, done.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Take the apple from the desk in the study room and put it on the sofa in the living room, and take the tennis ball from the stool in the bedroom and put it on the side table in the living room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, go ahead."
+   }
+  ],
+  "end_timeout_s": 900
+ },
+ {
+  "name": "ambiguous_fruit",
+  "description": "An ambiguous request: the robot asks which fruit, the fleet relays the question, the person answers, then approves.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Put the fruit on the sofa in the living room."
+   },
+   {
+    "wait": "question",
+    "optional": true,
+    "timeout_s": 120,
+    "delay_s": 2.0,
+    "do": "answer",
+    "say": "The apple on the desk in the study room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "timeout_s": 120,
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, please do it."
+   }
+  ],
+  "end_timeout_s": 900
+ },
+ {
+  "name": "change_mind_and_stop",
+  "description": "The person says no at the read-back and asks for the first goal only, approves, then stops everything mid-run.",
+  "lang": "en",
+  "turns": [
+   {
+    "do": "request",
+    "say": "Take the banana from the desk in the study room and put it on the sofa in the living room, and take the red cup from the chest in the bedroom and put it on the side table in the living room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "delay_s": 2.0,
+    "do": "reject",
+    "say": "No, only the first one."
+   },
+   {
+    "do": "request",
+    "say": "Take the banana from the desk in the study room and put it on the sofa in the living room."
+   },
+   {
+    "wait": "awaiting_approval",
+    "delay_s": 2.0,
+    "do": "approve",
+    "say": "Yes, go."
+   },
+   {
+    "wait": "goal_running",
+    "delay_s": 6.0,
+    "do": "stop",
+    "say": "Stop everything!"
+   }
+  ],
+  "end_timeout_s": 60
+ }
+]

@@ -54,7 +54,7 @@ class Narrator:
         view = self._plan(ev["plan_id"]) or {}
         st = ev.get("state")
         if st == "understanding" and self._once("req", ev["plan_id"]):
-            return self._fleet(ev, "request", view, text=view.get("text", ""))
+            return self._fleet(ev, "request", view, text=view.get("text", "").strip().rstrip(".!?"))
         if st == "awaiting_approval":
             return self._readback(ev, view)
         if st == "refused":
@@ -98,7 +98,10 @@ class Narrator:
     def _on_stop(self, ev: dict) -> list[dict]:
         out = self._fleet(ev, "stop")
         moved = [r["robot"] for r in ev.get("results") or [] if r.get("cancelled")]
-        out += self._fleet(ev, "stop_cancelled", robots=", ".join(moved)) if moved else self._fleet(ev, "stop_idle")
+        if moved:
+            out += self._fleet(ev, "stop_cancelled", robots=", ".join(moved))
+        elif not ev.get("warnings"):
+            out += self._fleet(ev, "stop_idle")                  # a failed cancel is not "nobody was moving": the warnings say it
         for w in ev.get("warnings") or []:
             out += self._fleet(ev, "stop_warning", warning=w)
         return out
