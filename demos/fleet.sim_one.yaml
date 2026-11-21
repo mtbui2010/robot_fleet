@@ -1,0 +1,38 @@
+# the same, ONE robot (b), for the comparison
+source: owner, 2026-11-21; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json
+robots:
+- id: b
+  url: http://127.0.0.1:8002
+  real: false
+places:
+  living_sofa:
+    b: sofa@living room
+  living_side:
+    b: side table@living room
+  study_desk:
+    b: desk@study room
+  kitchen_drawer:
+    b: drawer@kitchen
+  kitchen_counter:
+    b: counter@kitchen
+  kitchen_shelf:
+    b: shelf@kitchen
+  dining_table:
+    b: dining table@kitchen
+  laundry_washer:
+    b: washer@laundry room
+  bedroom_chest:
+    b: chest@bedroom
+  bedroom_stool:
+    b: stool@bedroom
+  restroom_shelf:
+    b: shelf@restroom
+exclusive:
+- kitchen_counter
+- dining_table
+- kitchen_drawer
+- study_desk
+policy:
+  on_fail: continue_independent
+  approval: auto
+  understand_with: first_idle

@@ -1,0 +1,21 @@
+RUN t01
+t01 refused 1.5 []
+RUN t02
+t02 refused 1.5 []
+RUN t03
+t03 refused 1.5 []
+RUN t04
+t04 refused 1.5 []
+RUN t05
+t05 refused 1.5 []
+RUN t06
+t06 refused 1.5 []
+RUN t07
+t07 refused 1.5 []
+RUN t08
+t08 failed 645.1 [('a', 'done'), ('a', 'failed'), ('b', 'done'), ('b', 'failed')]
+RUN t09
+t09 done 156.6 [('b', 'done'), ('b', 'done')]
+RUN t10
+t10 stopped 901.3 [(None, 'canceled'), (None, 'canceled'), (None, 'canceled')]
+stop stopped {'timeout': True, 'cancel': [{'robot': 'a', 'ok': True, 'cancelled': ['lift', 'arm_movej', 'arm_movet', 'grip', 'mobile_move', 'head_move', 'arm_movel'], 'errors': {}, 'warning': ''}, {'robot': 'b', 'ok': True, 'cancelled': ['lift', 'arm_movej', 'arm_movet', 'grip', 'mobile_move', 'head_move', 'arm_movel'], 'errors': {}, 'warning': ''}]}

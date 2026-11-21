@@ -1,0 +1,476 @@
+[
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t01",
+  "kind": "parallel x2",
+  "text": "Take the apple from the desk in the study room and put it on the sofa in the living room, and take the tennis ball from the stool in the bedroom and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t02",
+  "kind": "parallel x2",
+  "text": "Take the banana from the desk in the study room and put it on the sofa in the living room, and take the red cup from the chest in the bedroom and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t03",
+  "kind": "parallel x3",
+  "text": "Take the sponge from the shelf in the restroom and put it on the sofa in the living room, take the cracker box from the shelf in the kitchen and put it on the chest in the bedroom, and take the bleach bottle from the washer in the laundry room and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t04",
+  "kind": "sequential x2",
+  "text": "Take the orange from the desk in the study room and put it on the sofa in the living room, then move the orange from the sofa in the living room to the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t05",
+  "kind": "sequential x3",
+  "text": "Take the mustard bottle from the counter in the kitchen and put it on the dining table in the kitchen, then move it from the dining table in the kitchen to the shelf in the kitchen, then move it from the shelf in the kitchen to the sofa in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t06",
+  "kind": "sequential x2",
+  "text": "Go to the counter in the kitchen, then take the tomato soup can from the counter in the kitchen and put it on the dining table in the kitchen."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on a: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t07",
+  "kind": "parallel x2",
+  "text": "Take the pitcher from the counter in the kitchen and put it on the sofa in the living room, and take the mug from the desk in the study room and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "failed",
+  "wall_s": 645.1,
+  "warnings": [],
+  "questions": [],
+  "stop": null,
+  "goals": [
+   {
+    "id": "g1",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "counter@kitchen"
+    },
+    "after": [],
+    "robot": "a",
+    "state": "done",
+    "attempt": 1,
+    "start": 48.0,
+    "end": 73.1,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-083410-7b30c6",
+     "duration_s": 25.113911735999864
+    }
+   },
+   {
+    "id": "g2",
+    "goal": {
+     "type": "on",
+     "object": "sugar box",
+     "from": "counter@kitchen",
+     "to": "stool@bedroom"
+    },
+    "after": [
+     "g1"
+    ],
+    "robot": "a",
+    "state": "failed",
+    "attempt": 1,
+    "start": 73.1,
+    "end": 644.6,
+    "outcome": {
+     "started": true,
+     "status": "failed",
+     "code": "unknown",
+     "msg": "could not pick up the sugar box: 'Exception in pick': {'type': 'fine_move', 'islying': False, 'duration_ms': 171.769, 'device': 'gpu:0', 'pose_3d': [0.5417900571246013, -0.8148935090489906, 0.20566385448832447], 'approach_pose': {'x': 0.4, 'y': -0.5983871581028809, 'z': 0.30566385448832445, 'rx': -180, 'ry': -75, 'rz': -130}, 'lift_to': 0.25566385448832446, 'mforward': 0.26679005712460124, 'base_rotate': -60, 'approach_lying': False, 'box': [281.0281662940979, 200.85833072662354, 458.4817976951599, 330.5088758468628], 'score': 0.644749937862743, 'mass_percents': [50, 50], 'depths': {'obj_min': 907.0, 'obj_median': 1011.0, 'bound': None}, 'isdone': False, 'inputs': 'sugar box', 'msg': \"'Exception in fine_move': {'isdone': False, 'ins': {}}\"}",
+     "run_id": "20261121-083435-b90836",
+     "duration_s": 571.4146470119886
+    }
+   },
+   {
+    "id": "g3",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "shelf@restroom"
+    },
+    "after": [],
+    "robot": "b",
+    "state": "done",
+    "attempt": 1,
+    "start": 48.0,
+    "end": 86.1,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-083410-92b20a",
+     "duration_s": 38.71680054499302
+    }
+   },
+   {
+    "id": "g4",
+    "goal": {
+     "type": "on",
+     "object": "spray bottle",
+     "from": "shelf@restroom",
+     "to": "chest@bedroom"
+    },
+    "after": [
+     "g3"
+    ],
+    "robot": "b",
+    "state": "failed",
+    "attempt": 1,
+    "start": 87.1,
+    "end": 551.5,
+    "outcome": {
+     "started": true,
+     "status": "failed",
+     "code": "dropped",
+     "msg": "I dropped the spray bottle on the way to chest in the bedroom. Please pick it up; I can't pick things up from the floor.",
+     "run_id": "20261121-083449-be5e8b",
+     "duration_s": 464.6888804069895
+    }
+   }
+  ],
+  "id": "t08",
+  "kind": "parallel x2",
+  "text": "Take the sugar box from the counter in the kitchen and put it on the stool in the bedroom, and take the spray bottle from the shelf in the restroom and put it on the chest in the bedroom."
+ },
+ {
+  "plan_state": "done",
+  "wall_s": 156.6,
+  "warnings": [],
+  "questions": [],
+  "stop": null,
+  "goals": [
+   {
+    "id": "g1",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "sofa@living room"
+    },
+    "after": [],
+    "robot": "b",
+    "state": "done",
+    "attempt": 61,
+    "start": 94.1,
+    "end": 156.1,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-084541-0a952e",
+     "duration_s": 61.57281595599488
+    }
+   },
+   {
+    "id": "g2",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "desk@study room"
+    },
+    "after": [],
+    "robot": "b",
+    "state": "done",
+    "attempt": 1,
+    "start": 34.0,
+    "end": 94.1,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-084442-6e5e36",
+     "duration_s": 59.705017272004625
+    }
+   }
+  ],
+  "id": "t09",
+  "kind": "parallel x2 (go only)",
+  "text": "Go to the sofa in the living room, and go to the desk in the study room."
+ },
+ {
+  "plan_state": "stopped",
+  "wall_s": 901.3,
+  "warnings": [],
+  "questions": [],
+  "stop": {
+   "timeout": true,
+   "cancel": [
+    {
+     "robot": "a",
+     "ok": true,
+     "cancelled": [
+      "lift",
+      "arm_movej",
+      "arm_movet",
+      "grip",
+      "head_move",
+      "mobile_move",
+      "arm_movel"
+     ],
+     "errors": {},
+     "warning": ""
+    },
+    {
+     "robot": "b",
+     "ok": true,
+     "cancelled": [
+      "lift",
+      "arm_movej",
+      "arm_movet",
+      "head_move",
+      "grip",
+      "mobile_move",
+      "arm_movel"
+     ],
+     "errors": {},
+     "warning": ""
+    }
+   ]
+  },
+  "goals": [
+   {
+    "id": "g1",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "chest@bedroom"
+    },
+    "after": [],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 856,
+    "end": 901.3,
+    "outcome": {
+     "started": false,
+     "status": "failed",
+     "code": "refused",
+     "msg": "conflict",
+     "run_id": "",
+     "duration_s": 0.0037537720054388046
+    }
+   },
+   {
+    "id": "g2",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "shelf@kitchen"
+    },
+    "after": [],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 856,
+    "end": 901.3,
+    "outcome": {
+     "started": false,
+     "status": "failed",
+     "code": "refused",
+     "msg": "conflict",
+     "run_id": "",
+     "duration_s": 0.0023526520235463977
+    }
+   },
+   {
+    "id": "g3",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "washer@laundry room"
+    },
+    "after": [],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 0,
+    "end": 901.3,
+    "outcome": null
+   }
+  ],
+  "id": "t10",
+  "kind": "parallel x3 (go only)",
+  "text": "Go to the chest in the bedroom, go to the shelf in the kitchen, and go to the washer in the laundry room."
+ },
+ {
+  "plan_state": "stopped",
+  "wall_s": 901.3,
+  "warnings": [],
+  "questions": [],
+  "stop": {
+   "timeout": true,
+   "cancel": [
+    {
+     "robot": "a",
+     "ok": true,
+     "cancelled": [
+      "lift",
+      "arm_movej",
+      "arm_movet",
+      "grip",
+      "mobile_move",
+      "head_move",
+      "arm_movel"
+     ],
+     "errors": {},
+     "warning": ""
+    },
+    {
+     "robot": "b",
+     "ok": true,
+     "cancelled": [
+      "lift",
+      "arm_movej",
+      "arm_movet",
+      "grip",
+      "mobile_move",
+      "head_move",
+      "arm_movel"
+     ],
+     "errors": {},
+     "warning": ""
+    }
+   ]
+  },
+  "goals": [
+   {
+    "id": "g1",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "sofa@living room"
+    },
+    "after": [],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 857,
+    "end": 901.3,
+    "outcome": {
+     "started": false,
+     "status": "failed",
+     "code": "refused",
+     "msg": "conflict",
+     "run_id": "",
+     "duration_s": 0.00336233401321806
+    }
+   },
+   {
+    "id": "g2",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "desk@study room"
+    },
+    "after": [],
+    "robot": "b",
+    "state": "done",
+    "attempt": 1,
+    "end": 37.0,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-084442-6e5e36",
+     "duration_s": 0.016187173983780667
+    }
+   },
+   {
+    "id": "g3",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "chest@bedroom"
+    },
+    "after": [],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 857,
+    "end": 901.3,
+    "outcome": {
+     "started": false,
+     "status": "failed",
+     "code": "refused",
+     "msg": "conflict",
+     "run_id": "",
+     "duration_s": 0.0032152149942703545
+    }
+   }
+  ],
+  "id": "stop",
+  "kind": "stop test",
+  "text": "Go to the sofa in the living room, go to the desk in the study room, and go to the chest in the bedroom."
+ }
+]

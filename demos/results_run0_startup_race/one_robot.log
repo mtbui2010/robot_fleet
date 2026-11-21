@@ -1,0 +1,11 @@
+RUN t01
+t01 refused 1.5 []
+RUN t02
+t02 refused 1.5 []
+RUN t03
+t03 refused 1.5 []
+RUN t04
+t04 refused 1.5 []
+RUN t05
+t05 failed 410.9 [('b', 'done'), ('b', 'done'), ('b', 'failed'), (None, 'canceled')]
+RUN t06

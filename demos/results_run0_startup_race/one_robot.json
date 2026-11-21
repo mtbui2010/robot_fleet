@@ -1,0 +1,157 @@
+[
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on b: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t01",
+  "kind": "parallel x2",
+  "text": "Take the apple from the desk in the study room and put it on the sofa in the living room, and take the tennis ball from the stool in the bedroom and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on b: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t02",
+  "kind": "parallel x2",
+  "text": "Take the banana from the desk in the study room and put it on the sofa in the living room, and take the red cup from the chest in the bedroom and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on b: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t03",
+  "kind": "parallel x3",
+  "text": "Take the sponge from the shelf in the restroom and put it on the sofa in the living room, take the cracker box from the shelf in the kitchen and put it on the chest in the bedroom, and take the bleach bottle from the washer in the laundry room and put it on the side table in the living room."
+ },
+ {
+  "plan_state": "refused",
+  "wall_s": 1.5,
+  "warnings": [
+   "understanding failed on b: lost: connection closed"
+  ],
+  "questions": [],
+  "stop": null,
+  "goals": [],
+  "id": "t04",
+  "kind": "sequential x2",
+  "text": "Take the orange from the desk in the study room and put it on the sofa in the living room, then move the orange from the sofa in the living room to the side table in the living room."
+ },
+ {
+  "plan_state": "failed",
+  "wall_s": 410.9,
+  "warnings": [],
+  "questions": [],
+  "stop": null,
+  "goals": [
+   {
+    "id": "g1",
+    "goal": {
+     "type": "go",
+     "object": "",
+     "from": "",
+     "to": "counter@kitchen"
+    },
+    "after": [],
+    "robot": "b",
+    "state": "done",
+    "attempt": 1,
+    "start": 62.1,
+    "end": 90.1,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-091807-f4874a",
+     "duration_s": 28.42342310299864
+    }
+   },
+   {
+    "id": "g2",
+    "goal": {
+     "type": "on",
+     "object": "mustard bottle",
+     "from": "counter@kitchen",
+     "to": "dining table@kitchen"
+    },
+    "after": [
+     "g1"
+    ],
+    "robot": "b",
+    "state": "done",
+    "attempt": 1,
+    "start": 90.1,
+    "end": 237.2,
+    "outcome": {
+     "started": true,
+     "status": "success",
+     "code": null,
+     "msg": "",
+     "run_id": "20261121-091836-ace293",
+     "duration_s": 146.7464540839719
+    }
+   },
+   {
+    "id": "g3",
+    "goal": {
+     "type": "on",
+     "object": "mustard bottle",
+     "from": "dining table@kitchen",
+     "to": "shelf@kitchen"
+    },
+    "after": [
+     "g2"
+    ],
+    "robot": "b",
+    "state": "failed",
+    "attempt": 1,
+    "start": 237.2,
+    "end": 410.4,
+    "outcome": {
+     "started": true,
+     "status": "failed",
+     "code": "unreachable",
+     "msg": "could not pick up the mustard bottle: 'Exception in pick': {'type': 'fine_move', 'isdone': False, 'msg': 'pick: mustard bottle is 0.93 m deep from the robot, beyond the arm reach 0.90 m'}",
+     "run_id": "20261121-092102-d94f1a",
+     "duration_s": 173.45929395899293
+    }
+   },
+   {
+    "id": "g4",
+    "goal": {
+     "type": "on",
+     "object": "mustard bottle",
+     "from": "shelf@kitchen",
+     "to": "sofa@living room"
+    },
+    "after": [
+     "g2",
+     "g3"
+    ],
+    "robot": null,
+    "state": "canceled",
+    "attempt": 0,
+    "end": 410.4,
+    "outcome": null
+   }
+  ],
+  "id": "t05",
+  "kind": "sequential x3",
+  "text": "Take the mustard bottle from the counter in the kitchen and put it on the dining table in the kitchen, then move it from the dining table in the kitchen to the shelf in the kitchen, then move it from the shelf in the kitchen to the sofa in the living room."
+ }
+]

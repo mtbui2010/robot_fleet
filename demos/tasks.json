@@ -1,0 +1,12 @@
+[
+ {"id": "t01", "kind": "parallel x2", "text": "Take the apple from the desk in the study room and put it on the sofa in the living room, and take the tennis ball from the stool in the bedroom and put it on the side table in the living room."},
+ {"id": "t02", "kind": "parallel x2", "text": "Take the banana from the desk in the study room and put it on the sofa in the living room, and take the red cup from the chest in the bedroom and put it on the side table in the living room."},
+ {"id": "t03", "kind": "parallel x3", "text": "Take the sponge from the shelf in the restroom and put it on the sofa in the living room, take the cracker box from the shelf in the kitchen and put it on the chest in the bedroom, and take the bleach bottle from the washer in the laundry room and put it on the side table in the living room."},
+ {"id": "t04", "kind": "sequential x2", "text": "Take the orange from the desk in the study room and put it on the sofa in the living room, then move the orange from the sofa in the living room to the side table in the living room."},
+ {"id": "t05", "kind": "sequential x3", "text": "Take the mustard bottle from the counter in the kitchen and put it on the dining table in the kitchen, then move it from the dining table in the kitchen to the shelf in the kitchen, then move it from the shelf in the kitchen to the sofa in the living room."},
+ {"id": "t06", "kind": "sequential x2", "text": "Go to the counter in the kitchen, then take the tomato soup can from the counter in the kitchen and put it on the dining table in the kitchen."},
+ {"id": "t07", "kind": "parallel x2", "text": "Take the pitcher from the counter in the kitchen and put it on the sofa in the living room, and take the mug from the desk in the study room and put it on the side table in the living room."},
+ {"id": "t08", "kind": "parallel x2", "text": "Take the sugar box from the counter in the kitchen and put it on the stool in the bedroom, and take the spray bottle from the shelf in the restroom and put it on the chest in the bedroom."},
+ {"id": "t09", "kind": "parallel x2 (go only)", "text": "Go to the sofa in the living room, and go to the desk in the study room."},
+ {"id": "t10", "kind": "parallel x3 (go only)", "text": "Go to the chest in the bedroom, go to the shelf in the kitchen, and go to the washer in the laundry room."}
+]

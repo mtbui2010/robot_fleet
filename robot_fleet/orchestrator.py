@@ -144,48 +144,67 @@ class Orchestrator:
         self._understand_tasks[plan_id] = asyncio.create_task(self._understand(plan))
         return plan_id
 
-    def _pick_understander(self) -> Optional[str]:
+    def _understanders(self) -> list[str]:
+        """Robots that may understand a request, best first. Understanding never moves a robot, so when one fails
+        (cannot reach its model, connection lost) the next one is tried; a named `understand_with` robot is the only one."""
         want = self.cfg.policy.understand_with
         usable = [r.id for r in self.cfg.robots if r.id in self.registry.spokes and r.id not in self.registry.lost
                   and self._rstate.get(r.id) != "lost"]
         if want != "first_idle":
-            return want if want in usable else None
-        for rid in usable:
-            if self._rstate.get(rid) == "idle" and rid not in self._active:
-                return rid
-        return usable[0] if usable else None
+            return [want] if want in usable else []
+        idle = [r for r in usable if self._rstate.get(r) == "idle" and r not in self._active]
+        return idle + [r for r in usable if r not in idle]
+
+    def _pick_understander(self) -> Optional[str]:
+        ranked = self._understanders()
+        return ranked[0] if ranked else None
 
     def _refuse(self, plan: Plan, why: str) -> None:
         plan.warnings.append(why)
         self._set_plan_state(plan, PlanState.REFUSED)
 
+    async def _ask_robot(self, plan: Plan, rid: str) -> tuple[Optional[list[dict]], str]:
+        """One understanding attempt on robot `rid`: (goals or None, error text)."""
+        goals: Optional[list[dict]] = None
+        error = ""
+        self._asking[plan.plan_id] = rid
+        async for ev in self.registry.spokes[rid].understand(plan.text, plan.lang):
+            kind = ev.get("event")
+            if kind == "understand":
+                goals = ev.get("goals") or []
+            elif kind in ("clarify", "ask", "question") and goals:
+                break       # goals in hand: this is the robot's read-back ("Is that right?"), not a question; closing the socket ends its run
+            elif kind in ("clarify", "ask", "question"):
+                q = str(ev.get("question") or ev.get("text") or "")
+                plan.questions.append(q)
+                self._pub("question", plan_id=plan.plan_id, robot=rid, text=q)
+            elif kind == "done":
+                if ev.get("status") not in ("understood", "success"):
+                    error = error or f"{ev.get('code') or ev.get('status')}: {ev.get('msg', '')}".strip(": ")
+                break
+            elif kind == "error":
+                error = str(ev.get("msg") or ev.get("message") or "error")
+        return goals, error
+
     async def _understand(self, plan: Plan) -> None:
         try:
             await self.refresh_robots()
-            rid = self._pick_understander()
-            if rid is None:
+            ranked = self._understanders()
+            if not ranked:
                 return self._refuse(plan, "no robot available to understand the request")
             goals: Optional[list[dict]] = None
-            error = ""
-            self._asking[plan.plan_id] = rid
-            async for ev in self.registry.spokes[rid].understand(plan.text, plan.lang):
-                kind = ev.get("event")
-                if kind == "understand":
-                    goals = ev.get("goals") or []
-                elif kind in ("clarify", "ask", "question"):
-                    q = str(ev.get("question") or ev.get("text") or "")
-                    plan.questions.append(q)
-                    self._pub("question", plan_id=plan.plan_id, robot=rid, text=q)
-                elif kind == "done":
-                    if ev.get("status") not in ("understood", "success"):
-                        error = f"{ev.get('code') or ev.get('status')}: {ev.get('msg', '')}".strip(": ")
+            error, rid = "", ranked[0]
+            for rid in ranked:                       # understanding moves nothing: a failure on one robot may be retried on the next
+                goals, error = await self._ask_robot(plan, rid)
+                if goals and not error:
                     break
-                elif kind == "error":
-                    error = str(ev.get("msg") or ev.get("message") or "error")
+                plan.warnings.append(f"understanding failed on {rid}: {error or 'no goals'}")
             if error:
                 return self._refuse(plan, f"understanding failed on {rid}: {error}")
             if not goals:
                 return self._refuse(plan, f"{rid} understood no goals in the request")
+            plan.warnings = [w for w in plan.warnings if not w.startswith("understanding failed on")] + \
+                ([f"understood on {rid} after {ranked.index(rid)} failed attempt(s)"] if ranked.index(rid) else [])
             parsed = [Goal.model_validate(g) for g in goals]
             built = build_plan(plan.plan_id, plan.text, parsed, self.cfg, None, plan.lang)   # order words: graph's job
             built.questions, built.warnings = plan.questions, plan.warnings

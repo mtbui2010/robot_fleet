@@ -228,3 +228,52 @@ async def test_refused_when_understanding_returns_no_goals():
     with pytest.raises(ApprovalError):
         await orch.approve(pid, "op")
     await orch.close()
+
+
+@pytest.mark.anyio
+async def test_a_readback_after_the_goals_is_not_a_question_and_does_not_block():
+    """The real robot sends `understand` with goals, then a clarify that reads the goals back and waits for yes; the manager must not wait."""
+    a = FakeSpoke("a", places=["table@room"])
+
+    async def understand(text, lang="en"):
+        yield {"event": "understand", "goals": [goal("cup", "x@r", "y@r")]}
+        yield {"event": "clarify", "question": "I will put the cup on y. Is that right?"}
+        await asyncio.sleep(30)                      # the robot waits for an answer that never comes
+        yield {"event": "done", "status": "failed"}
+    a.understand = understand
+    orch, hub = make({"a": a})
+    pid = await orch.submit("go")
+    plan = await orch.wait(pid, 3, until={PlanState.AWAITING_APPROVAL})
+    assert plan.state == PlanState.AWAITING_APPROVAL and plan.questions == [] and list(plan.nodes) == ["g1"]
+    await orch.close()
+
+
+@pytest.mark.anyio
+async def test_understanding_that_fails_on_one_robot_is_tried_on_the_next():
+    a, b = FakeSpoke("a", places=["table@room"]), FakeSpoke("b", places=["tbl@hall"], understand_goals=[goal("cup", "x@r", "y@r")])
+
+    async def broken(text, lang="en"):
+        yield {"event": "error", "msg": "Unknown LLM backend"}
+        yield {"event": "done", "status": "failed", "code": "unknown"}
+    a.understand = broken
+    orch, hub = make({"a": a, "b": b}, understand_with="first_idle")
+    pid = await orch.submit("go")
+    plan = await orch.wait(pid, 3, until={PlanState.AWAITING_APPROVAL})
+    assert plan.state == PlanState.AWAITING_APPROVAL and list(plan.nodes) == ["g1"]
+    assert any("understood on b after 1 failed" in w for w in plan.warnings)
+    await orch.close()
+
+
+@pytest.mark.anyio
+async def test_understanding_failing_everywhere_is_refused_with_the_reason():
+    a = FakeSpoke("a", places=["table@room"])
+
+    async def broken(text, lang="en"):
+        yield {"event": "error", "msg": "model down"}
+        yield {"event": "done", "status": "failed"}
+    a.understand = broken
+    orch, hub = make({"a": a})
+    pid = await orch.submit("go")
+    plan = await orch.wait(pid, 3, until={PlanState.REFUSED})
+    assert plan.state == PlanState.REFUSED and any("model down" in w for w in plan.warnings)
+    await orch.close()
