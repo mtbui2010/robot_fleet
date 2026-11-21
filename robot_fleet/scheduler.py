@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from .assign import Facts, Pick, choose, rules_of
 from .locks import LockTable
 from .models import Goal, GoalState, Outcome, Plan, PlanState, Release, RobotInfo
 
@@ -61,9 +63,10 @@ class Scheduler:
     def _count(self, plan: Plan, rid: str) -> int:
         return sum(1 for n in plan.nodes.values() if n.robot == rid and n.state in _ASSIGNED)
 
-    def next_releases(self, plan: Plan, robots: dict[str, RobotInfo], idle: set[str],
-                      locks: LockTable, holding: "dict[str, str] | None" = None) -> list[Release]:
-        """holding: robot -> the object it still holds after an earlier goal; such a robot is chosen last (None: nobody holds)."""
+    def next_releases(self, plan: Plan, robots: dict[str, RobotInfo], idle: set[str], locks: LockTable,
+                      holding: "dict[str, str] | None" = None, facts: "Facts | None" = None) -> list[Release]:
+        """holding: robot -> the object it still holds after an earlier goal; such a robot is chosen last (None: nobody holds).
+        facts: measured estimates, failing (robot, kind) pairs and running goals at `facts.now` (assign.py); None: the first-idle rule."""
         if plan.state in (PlanState.STOPPED, PlanState.REFUSED, PlanState.UNDERSTANDING):
             return []
         self.refresh(plan)
@@ -75,23 +78,48 @@ class Scheduler:
             node = plan.nodes[gid]
             if node.state != GoalState.READY or not free:
                 continue
-            cands = [r for r in self.feasible_robots(node.goal, robots) if r in free]
-            stick = self._sticky_robot(plan, node)
-            if stick is not None:
-                cands = [r for r in cands if r == stick]            # the robot that holds the object's state, or wait for it
-            if not cands:
+            pick = self._pick(plan, node, robots, free, held, facts)
+            if pick is None:
                 continue
+            if pick.robot is None:                              # waits for a better, busy robot (earliest_finish)
+                node.waiting_since = facts.now if node.waiting_since is None else node.waiting_since
+                facts = replace(facts, queued={**facts.queued, pick.wait_for: facts.queue_of(pick.wait_for) + pick.wait_s})
+                continue                                        # the next goal sees that robot busier by this goal's time
             need = [p for p in node.footprint_places if p in exclusive]
             if not locks.try_acquire(gid, need):
                 continue
-            rid = min(cands, key=lambda r: (r in held, self._count(plan, r), r))     # a robot that holds nothing first
+            rid = pick.robot
             node.state = GoalState.RELEASED
-            node.robot = rid
+            node.robot, node.choice, node.waiting_since = rid, pick.choice, None
             node.attempt += 1
             free.discard(rid)
-            out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt,
-                               warning=_holding_warning(gid, rid, held)))
+            if facts is not None:
+                facts = replace(facts, running={**facts.running, rid: (node.goal.type, facts.now)})
+            out.append(Release(plan_id=plan.plan_id, goal_id=gid, robot=rid, attempt=node.attempt, why=pick.choice.why,
+                               choice=pick.choice, warning=self._warning(gid, rid, node.goal.type, held, pick.choice)))
         return out
+
+    def _pick(self, plan: Plan, node, robots, free: set, held: dict, facts: "Facts | None") -> "Pick | None":
+        """The robot for a READY goal, or a Pick that waits; None when no feasible free robot (a sticky goal waits for its robot)."""
+        feas = self.feasible_robots(node.goal, robots)
+        stick = self._sticky_robot(plan, node)
+        if stick is not None:
+            feas = [r for r in feas if r == stick]              # the robot that holds the object's state, or wait for it
+        cands = [r for r in feas if r in free]
+        if not cands:
+            return None
+        running = facts.running if facts is not None else {}
+        busy = [r for r in feas if r not in free and r in running]
+        pol = self.cfg.policy
+        return choose(node.goal.type, cands, busy, held, lambda r: self._count(plan, r), rules_of(pol), facts,
+                      node.waiting_since, getattr(pol, "health_k", 2))
+
+    def _warning(self, gid: str, rid: str, kind: str, held: dict, choice) -> str:
+        text = _holding_warning(gid, rid, held)
+        if choice.last_resort:
+            k = getattr(self.cfg.policy, "health_k", 2)
+            text = (text + " " if text else "") + f"{gid}: robot {rid} failed its last {k} {kind} goals and no other feasible robot was free"
+        return text
 
     def _sticky_robot(self, plan: Plan, node) -> "str | None":
         """The robot of a predecessor that shares an object with `node` (policy sticky_chains), else None."""

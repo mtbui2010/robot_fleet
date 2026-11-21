@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Optional
 
-from . import voice
+from . import choice_voice, voice
 
 PlanView = Callable[[str], Optional[dict]]        # plan_id -> plan view + "lang", or None
 _OK_END = ("success", "understood", "planned")
@@ -118,7 +118,18 @@ class Narrator:
         goal = next((g["goal"] for g in view.get("goals") or [] if g["goal_id"] == ev["goal_id"]), {})
         out = self._fleet(ev, kind, view, robot=ev.get("robot"), goal=voice.goal_phrase(goal, view.get("lang", "en")),
                           why=voice.failure_reason(ev.get("outcome")))
-        return out + (self._holding_line(ev, view) if st == "failed" else [])
+        out += self._holding_line(ev, view) if st == "failed" else []
+        return out + (self._choice_lines(ev, view, goal) if st == "running" else [])
+
+    def _choice_lines(self, ev: dict, view: dict, goal: dict) -> list[dict]:
+        """Why this robot (measured estimate, or a failing robot avoided): said once per plan, robot and kind."""
+        kind, k = str(goal.get("type") or ""), getattr(self.cfg.policy, "health_k", 2)
+        out: list[dict] = []
+        for say_kind, fields in choice_voice.lines(ev.get("choice"), ev.get("robot"), kind, k):
+            if say_kind == "robot_unreliable" and not self._once("unreliable", ev["plan_id"], fields["robot"], kind):
+                continue
+            out += self._fleet(ev, say_kind, view, **fields)
+        return out
 
     def _holding_line(self, ev: dict, view: dict) -> list[dict]:
         """Once per robot and object: a failed goal left the robot holding something (the manager gives new work elsewhere first)."""

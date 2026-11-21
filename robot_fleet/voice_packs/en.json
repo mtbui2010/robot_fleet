@@ -10,6 +10,8 @@
     "rejected": "Understood, I dropped plan {plan_id}. Nothing moved.",
     "refused": "I cannot do this request. {why}",
     "goal_started": "Robot {robot} started: {goal}.",
+    "goal_chosen": "Robot {robot} takes it: it should finish first (about {secs} s).",
+    "robot_unreliable": "Robot {robot} failed its last {k} {type} goals, so I give it such goals last.",
     "goal_done": "Robot {robot} finished: {goal}.",
     "goal_failed": "Robot {robot} failed: {goal}. Reason: {why}.",
     "plan_done": "All done. {n} of {n} goals finished.",
