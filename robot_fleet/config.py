@@ -66,7 +66,8 @@ class FleetConfig(BaseModel):
     places: dict[str, dict[str, str]] = {}
     exclusive: list[str] = []
     # objects that exist once PER ROBOT (each robot works its own copy, e.g. the same pipe type at two separate wall sections): two goals on
-    # such an object do not depend on each other and are not tied to one robot. Compared case-insensitively. [] (the default): every
+    # such an object do not depend on each other and are not tied to one robot. Compared case-insensitively; an entry may use fnmatch
+    # wildcards (`*pex*`: a model may name the object 'PEX pipe' or 'pex water line'). [] (the default): every
     # object name is one shared object, as before
     per_robot_objects: list[str] = []
     policy: PolicyCfg = PolicyCfg()

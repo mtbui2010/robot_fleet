@@ -38,6 +38,12 @@ def test_listed_object_has_no_shared_footprint_and_goals_are_independent():
     assert all(n.state == GoalState.READY for n in p.nodes.values())
 
 
+def test_an_entry_may_be_a_wildcard():
+    c = cfg(per=["*pex*"])
+    assert footprint(G("on", "PEX water line", "", "wall_north"), c).objects == frozenset()
+    assert footprint(G("on", "cup", "", "wall_north"), c).objects == {"cup"}
+
+
 def test_listed_object_on_the_same_wall_still_waits_for_the_wall():
     c = cfg(per=["pex pipe"])
     p = build_plan("p", "x", [N, G("on", "pex pipe", "", "wall_north")], c)
