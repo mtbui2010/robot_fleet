@@ -1,0 +1,7 @@
+.venv/
+run/
+env.local.mk
+fleet.yaml
+__pycache__/
+*.pyc
+*.egg-info/

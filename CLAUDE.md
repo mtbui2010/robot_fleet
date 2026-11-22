@@ -10,3 +10,6 @@ The fleet manager above several `robot_agent` robots (one robot per process). It
 5. Pure logic (graph, scheduler, locks) has no IO and no clock: unit tests are plain.
 6. Tests: no network except in the demo; fake robots (`FakeSpoke`) for the manager; `make ci` (lint + tests) before every commit; docs and CHANGELOG with every feature.
 7. Commit messages say what and why; commits end with the Co-Authored-By Sonnet and Claude-Session lines of the session; never push without the owner's word.
+
+## Commands
+`make install` (venv + install; robot_agent from `ROBOT_AGENT_DIR` in `env.local.mk`), `make run` (includes `make terminate`: restarts the manager it started; `CONFIG=fleet.yaml PORT=8100`), `make terminate`, `make status | logs | test | ci`. Every repo of the owner has `make install`, `make run` (with `make terminate` inside) and `make terminate` (skill dev-feature).
