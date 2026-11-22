@@ -14,7 +14,8 @@ class FakeSpoke:
                  understand_goals: Optional[list[dict]] = None, busy: bool = False, hang: bool = False,
                  real: bool = False, ask: Optional[str] = None, goals_for_answer: Optional[Callable[[str], list[dict]]] = None,
                  readback: bool = False, answer_timeout: float = 5.0,
-                 holds: Optional[dict[str, str]] = None, plan_time: float = 0.0):
+                 holds: Optional[dict[str, str]] = None, plan_time: float = 0.0,
+                 run_ask: Optional[str] = None, run_ask_goals: Optional[set] = None, run_ask_listen: bool = False):
         self.robot_id = robot_id
         self.plan_actions = list(plan_actions)
         self.places = list(places)
@@ -30,6 +31,11 @@ class FakeSpoke:
         self.answer_timeout = answer_timeout
         self.holds = holds                           # None: events carry no world; else goal_id -> object held at the end ("" or absent: nothing)
         self.plan_time = plan_time                   # seconds of planning before the first step_start (cancel cancels nothing until then)
+        self.run_ask = run_ask                       # a question asked once DURING a goal run, after its first step (answered by answer_run())
+        self.run_ask_goals = set(run_ask_goals or ())    # goal ids that ask it (empty: every goal)
+        self.run_ask_listen = run_ask_listen         # after the clarify, also send the `listen` event of a typed-answer request (no text)
+        self.run_answers: list[str] = []
+        self._run_answered = asyncio.Event()
         self.moving = False
         self.answers: list[str] = []
         self._answered = asyncio.Event()
@@ -76,6 +82,14 @@ class FakeSpoke:
         self._answered.set()
         return True
 
+    async def answer_run(self, text: str) -> bool:
+        self.calls.append(("answer_run", text))
+        if not self.run_ask or self.active is None or self._run_answered.is_set():
+            return False
+        self.run_answers.append(text)
+        self._run_answered.set()
+        return True
+
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         gid = ref.get("goal_id", "")
         self.calls.append(("run_goal", gid, ref.get("attempt")))
@@ -92,6 +106,16 @@ class FakeSpoke:
                 await asyncio.sleep(self.plan_time)
             self.moving = True
             yield {"event": "step_start", "skill": "move"}
+            if self.run_ask and (not self.run_ask_goals or gid in self.run_ask_goals):
+                yield {"event": "clarify", "question": self.run_ask, "round": 0, "kind": "bt_goal"}
+                if self.run_ask_listen:
+                    yield {"event": "data", "listen": {"id": "x", "prompt": "", "mode": "text"}}
+                try:
+                    await asyncio.wait_for(self._run_answered.wait(), self.answer_timeout)
+                except asyncio.TimeoutError:
+                    yield {"event": "done", "status": "failed", "code": "unanswered", "msg": "no answer to the robot's question"}
+                    return
+                self._run_answered.clear()
             if self.hang:
                 await asyncio.Event().wait()         # until cancelled by the caller
             out = self.outcomes.get(gid) or Outcome(status="success")

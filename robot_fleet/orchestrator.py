@@ -17,6 +17,7 @@ from .graph import build_plan
 from .models import CancelResult, Goal, GoalState, Outcome, Plan, PlanState, RobotInfo, Release
 from .narrator import Narrator
 from .ports import Sink
+from .talk import is_question
 from .worldnote import WorldNote, ended_by_stop, planning_robots, remember_holding, still_planning, stopped_outcome
 
 TERMINAL = {PlanState.DONE, PlanState.FAILED, PlanState.STOPPED, PlanState.REFUSED}
@@ -71,6 +72,8 @@ class Orchestrator:
         self._last_ok: dict[str, float] = {}
         self._cooldown: dict[str, float] = {}
         self._asking: dict[str, str] = {}                          # plan_id -> robot that asked a question
+        self._run_waiting: dict[str, list[str]] = {}               # plan_id -> robots whose question DURING a goal waits for the person (oldest first)
+        self._run_qtext: dict[tuple[str, str], str] = {}           # (plan_id, robot) -> text of that unanswered question
         self._goal_tasks: dict[tuple[str, str], asyncio.Task] = {}
         self._holding: dict[str, str] = {}                         # robot -> what its last goal's last world says it still holds
         self._live: dict[tuple[str, str], WorldNote] = {}          # (plan_id, goal_id) -> facts read from the running goal's events
@@ -296,12 +299,40 @@ class Orchestrator:
         finally:
             self._asking.pop(plan.plan_id, None)
 
+    def _run_question(self, plan: Plan, rel: Release, ev: dict) -> None:
+        """A robot's question WHILE it runs a goal (policy.relay_run_questions): tell the person once. The robot may say it twice (a clarify,
+        then the listen that waits for the typed answer): while one waits, only another question with text of its own counts as new."""
+        listen = ev.get("listen")
+        text = str(ev.get("question") or ev.get("text") or (listen.get("prompt") if isinstance(listen, dict) else "") or "").strip()
+        key = (plan.plan_id, rel.robot)
+        waiting = key in self._run_qtext
+        if not text or text == self._run_qtext.get(key) or (waiting and not (ev.get("question") or ev.get("text"))):
+            return
+        if not waiting:
+            self._run_waiting.setdefault(plan.plan_id, []).append(rel.robot)
+        self._run_qtext[key] = text
+        plan.questions.append(text)
+        self._pub("question", plan_id=plan.plan_id, robot=rel.robot, goal_id=rel.goal_id, text=text)
+
+    def _run_question_over(self, plan_id: str, robot: str) -> None:
+        """The question was answered, or the goal ended: it no longer waits."""
+        self._run_qtext.pop((plan_id, robot), None)
+        waiting = self._run_waiting.get(plan_id, [])
+        if robot in waiting:
+            waiting.remove(robot)
+
     async def answer(self, plan_id: str, text: str) -> None:
         plan = self.plans[plan_id]
         self.answers.setdefault(plan_id, []).append(text)
         rid = self._asking.get(plan_id)
         fn = getattr(self.registry.spokes.get(rid), "answer", None) if rid else None
+        during_goal = rid is None and bool(self._run_waiting.get(plan_id))
+        if during_goal:                                  # the oldest question that a running goal asked
+            rid = self._run_waiting[plan_id][0]
+            fn = getattr(self.registry.spokes.get(rid), "answer_run", None)
         relayed = bool(await fn(text)) if fn is not None else False     # a spoke answers True only when the robot took it
+        if during_goal and relayed:
+            self._run_question_over(plan_id, rid)
         self._pub("answer", plan_id=plan.plan_id, robot=rid, relayed=relayed)
 
     # ---------------------------------------------------------------- approve / run
@@ -383,6 +414,8 @@ class Orchestrator:
                 kind = ev.get("event")
                 note.feed(ev)
                 self._robot_says(plan.plan_id, rel.robot, ev)
+                if getattr(self.cfg.policy, "relay_run_questions", False) and is_question(ev):
+                    self._run_question(plan, rel, ev)
                 if kind == "refused":
                     busy = ev.get("reason") == "busy"
                     outcome = Outcome(started=False, status="failed", code="busy" if busy else "refused",
@@ -409,6 +442,7 @@ class Orchestrator:
             outcome = Outcome(status="failed", code="lost", msg=f"{type(e).__name__}: {e}")
         finally:
             self._live.pop((plan.plan_id, rel.goal_id), None)
+            self._run_question_over(plan.plan_id, rel.robot)
         outcome.duration_s = self.clock() - t0
         if outcome.started:
             remember_holding(self._holding, rel.robot, note)

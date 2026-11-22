@@ -54,6 +54,9 @@ class PolicyCfg(BaseModel):
     avoid_failing: bool = False
     health_k: int = 2            # K (owner, 2026-11-22)
     history_path: Optional[str] = None   # a JSON file with the measured outcomes (loaded at start, written on every outcome); None: memory only
+    # a question a robot asks WHILE it runs a goal (not while understanding) is relayed to the person and the answer is sent back on the
+    # goal's socket (orchestrator.py, spoke.py). Off (the default): such a question is not seen by the manager, as before
+    relay_run_questions: bool = False
 
 
 class FleetConfig(BaseModel):
@@ -62,6 +65,10 @@ class FleetConfig(BaseModel):
     robots: list[RobotCfg]
     places: dict[str, dict[str, str]] = {}
     exclusive: list[str] = []
+    # objects that exist once PER ROBOT (each robot works its own copy, e.g. the same pipe type at two separate wall sections): two goals on
+    # such an object do not depend on each other and are not tied to one robot. Compared case-insensitively. [] (the default): every
+    # object name is one shared object, as before
+    per_robot_objects: list[str] = []
     policy: PolicyCfg = PolicyCfg()
 
     @model_validator(mode="after")

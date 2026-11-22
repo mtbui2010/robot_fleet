@@ -27,7 +27,8 @@ _CONTAINER_KINDS = ("open", "close")   # the object of these is the container: i
 
 def footprint(goal: Goal, cfg: "FleetConfig") -> Footprint:
     """Logical resources used by a goal. A place not in cfg.places is robot-private and conflicts with nothing."""
-    objects = frozenset([goal.object]) if goal.object else frozenset()
+    per_robot = {o.casefold() for o in getattr(cfg, "per_robot_objects", ())}
+    objects = frozenset([goal.object]) if goal.object and goal.object.casefold() not in per_robot else frozenset()
     keys = [goal.from_, goal.to]
     if goal.type in _CONTAINER_KINDS:
         keys.append(goal.object)

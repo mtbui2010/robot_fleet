@@ -31,3 +31,5 @@ Output `demos/results/dialogue_<name>.json`:
 `t_s` is seconds since the manager was built (monotonic). Tests: `tests/test_dialogue.py` (FakeSpoke, one robot asks one question). Not run on real or simulated robots yet.
 
 A robot question that comes after the goals (clarify `kind: where_source`) is relayed as a question; only a clarify with `kind: confirm` (or without a kind) after the goals is the robot's read-back and is ignored. Symbolic-robot cases: `demos/symbolic_setup.md`.
+
+A robot question DURING a goal (not while understanding) is relayed only with `policy.relay_run_questions: true` (docs/SPEC.md section 2): the same `question` event and `say question` line, the same answer endpoint. The scripted person of `demos/dialogue.py` waits for it with `wait: question` only before the plan runs (its `hopeless` rule stops at `running`); a driver that talks to a running manager over HTTP (pex_case `pexcase/person.py`) may wait for it at any time.

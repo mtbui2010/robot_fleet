@@ -37,6 +37,9 @@ policy:
   history_path: null                  # a JSON file for the measured history (section 4b); null = memory only
 ```
 Other policy keys (all optional, defaults in section 4b): `est_window: 5`, `health_k: 2`, `wait_margin_s: 0.0`, `max_wait_s: 120.0` (ASSUMED).
+Two more keys, both opt-in (2026-11-22, for a robot whose work is the same object type in separate places):
+- top-level `per_robot_objects: [<object name>, ...]` (default `[]`): an object that exists once PER ROBOT (each robot works its own copy). `graph.footprint` gives such an object no shared footprint (compared case-insensitively), so two goals on it are neither ordered after each other nor tied to one robot by `sticky_chains`; the places still order goals (one exclusive wall, one robot). With `[]` every object name is one shared object, as before.
+- `policy.relay_run_questions: false` (default): when true, a robot's question WHILE it runs a goal (a `clarify`, or a `listen` request, on the goal's socket) is published as a `question` event (with `goal_id`; the fleet's voice says it), and `POST /fleet/plans/{id}/answer` sends the answer back on that goal's socket (`HttpSpoke.answer_run`, `{"text": ...}`; the `answer` event says `relayed`). An unanswered question ends the goal as failed `unanswered` after `answer_timeout` (120 s), as for a question while understanding. Several robots asking: the oldest question gets the next answer. A robot that says one question twice (clarify, then listen) is relayed once. Off: such questions are not seen by the manager, as before.
 Loader: `robot_fleet.config.load(path) -> FleetConfig` (pydantic), validation errors name the field. `real` default true. `approval: auto` with any real robot is refused.
 
 ## 3. Core models (`robot_fleet/models.py`: already written, do not change a field name without telling the owner)
