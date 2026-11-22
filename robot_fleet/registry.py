@@ -15,12 +15,15 @@ class Registry:
     def __init__(self, cfg: FleetConfig, spokes: Optional[dict[str, Spoke]] = None,
                  make_spoke: Optional[Callable[[str, str], Spoke]] = None):
         self.cfg = cfg
-        self._make: Callable[[str, str], Spoke] = make_spoke or HttpSpoke     # (robot id, url) -> spoke
+        self._make: Callable[[str, str], Spoke] = make_spoke or self._http_spoke     # (robot id, url) -> spoke
         self.spokes: dict[str, Spoke] = spokes if spokes is not None else {
             r.id: self._make(r.id, r.url) for r in cfg.robots}
         self._urls = {r.id: r.url for r in cfg.robots}
         self.infos: dict[str, RobotInfo] = {}
         self.lost: set[str] = set()
+
+    def _http_spoke(self, robot_id: str, url: str) -> Spoke:
+        return HttpSpoke(robot_id, url, relay_run_questions=bool(getattr(self.cfg.policy, "relay_run_questions", False)))
 
     async def refresh(self) -> dict[str, RobotInfo]:
         """Manifest of every robot; an unreachable robot is omitted and listed in `.lost`."""

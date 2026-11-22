@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from fnmatch import fnmatchcase
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -25,9 +26,15 @@ class Footprint:
 _CONTAINER_KINDS = ("open", "close")   # the object of these is the container: it also counts as a place
 
 
+def _per_robot(name: str, cfg: "FleetConfig") -> bool:
+    """True when `name` matches an entry of cfg.per_robot_objects (case-insensitive; an entry may use fnmatch wildcards: `*pex*`)."""
+    low = name.casefold()
+    return any(fnmatchcase(low, str(p).casefold()) for p in getattr(cfg, "per_robot_objects", ()))
+
+
 def footprint(goal: Goal, cfg: "FleetConfig") -> Footprint:
     """Logical resources used by a goal. A place not in cfg.places is robot-private and conflicts with nothing."""
-    objects = frozenset([goal.object]) if goal.object else frozenset()
+    objects = frozenset([goal.object]) if goal.object and not _per_robot(goal.object, cfg) else frozenset()
     keys = [goal.from_, goal.to]
     if goal.type in _CONTAINER_KINDS:
         keys.append(goal.object)

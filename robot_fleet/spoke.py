@@ -29,9 +29,12 @@ def _ws_url(base: str) -> str:
 
 class HttpSpoke:
     def __init__(self, robot_id: str, url: str, *, http_timeout: float = 5.0, connect_timeout: float = 5.0,
-                 event_timeout: Optional[float] = None, answer_timeout: Optional[float] = 120.0):
+                 event_timeout: Optional[float] = None, answer_timeout: Optional[float] = 120.0,
+                 relay_run_questions: bool = False):
         """http_timeout: REST calls; connect_timeout: WS open; event_timeout: max wait for the next WS event (None: no limit);
-        answer_timeout: max wait for the person's answer once the robot asked a question while understanding (None: no limit)."""
+        answer_timeout: max wait for the person's answer once the robot asked a question while understanding (None: no limit).
+        relay_run_questions: a goal run keeps its socket answerable (answer_run) and `answer_timeout` also counts while the robot's
+        question waits there; False (the default): a goal run is read only, as before."""
         self.robot_id = robot_id
         self.url = url.rstrip("/")
         self.http_timeout = http_timeout
@@ -40,6 +43,8 @@ class HttpSpoke:
         self.answer_timeout = answer_timeout
         self._talk: Optional[Talk] = None            # the open understanding socket (one at a time), for answer()
         self._running = 0                            # goals being run through this spoke
+        self.relay_run_questions = relay_run_questions
+        self._run_talk: Optional[Talk] = None        # the open goal socket (one goal per robot at a time), for answer_run()
 
     # ---- REST
     async def _get(self, path: str) -> Any:
@@ -146,13 +151,20 @@ class HttpSpoke:
         False when no understanding is open (nothing is sent)."""
         return await self._talk.send_answer(text) if self._talk is not None else False
 
+    async def answer_run(self, text: str) -> bool:
+        """The person's answer to a question the robot asked WHILE running a goal, on the goal's socket (`{"text": ...}`).
+        False when no goal socket is open or this spoke does not relay run questions (nothing is sent)."""
+        return await self._run_talk.send_answer(text) if self._run_talk is not None else False
+
     async def run_goal(self, goal: Goal, ref: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         g = goal.as_dict()
         first = {"prompt": " ".join(str(g.get(k)) for k in ("type", "object", "from", "to") if g.get(k)),
                  "goals": [g], "planner": PLANNER, "options": {"accept_goals": "1"}, "client_ref": ref, "busy": "refuse"}
         self._running += 1
+        talk = Talk() if self.relay_run_questions else None
+        self._run_talk = talk
         try:
-            async for ev in self._stream(first):
+            async for ev in self._stream(first, talk):
                 if ev.get("event") == "duplicate" and ev.get("run_id"):
                     # same key and hash already seen: never a second run. A run still going keeps streaming on this socket
                     # (the robot sends run_attached and then the run's events); a run already over is read from GET /runs/{id}
@@ -163,6 +175,8 @@ class HttpSpoke:
                 yield ev
         finally:
             self._running -= 1
+            if self._run_talk is talk:
+                self._run_talk = None
 
     async def _attach(self, run_id: str) -> AsyncIterator[dict[str, Any]]:
         yield {"event": "attached", "run_id": run_id}
