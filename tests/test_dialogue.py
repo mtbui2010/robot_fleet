@@ -136,3 +136,41 @@ def test_the_shipped_scenarios_are_well_formed():
         for t in s["turns"]:
             assert t["do"] in {"request", "answer", "approve", "reject", "stop"} and t.get("say")
             assert t.get("wait", "done") in waits
+
+
+@pytest.mark.anyio
+async def test_a_question_of_the_robots_own_understanding_check_reaches_the_person_and_the_run_waits_for_it():
+    # the robot has the goals and then asks "You mentioned the cup..." (round 1, no kind): that is a question, not the read-back; before
+    # 2026-11-23 the manager took it for the read-back and closed the socket, so the person never saw it and the next question never came
+    fruit = FakeSpoke("a", understand_goals=ONE, check_ask="You mentioned the cup. What should I do there?", readback=True)
+    orch, hub = rig({"a": fruit, "b": FakeSpoke("b")})
+    rec = await dlg.play(orch, hub, scenario(REQ, {"wait": "question", "do": "answer", "say": "bring it to me"}, OK))
+    await orch.close()
+    wk = who_kind(rec)
+    assert wk.index(("fleet", "question")) < wk.index(("user", "answer")) < wk.index(("fleet", "answer_relayed")) < wk.index(("fleet", "readback"))
+    assert fruit.answers == ["bring it to me"] and rec["ended"] == "terminal"
+
+
+@pytest.mark.anyio
+async def test_the_robots_read_back_as_robot_agent_sends_it_is_not_a_question():
+    # robot_agent sends the read-back as clarify kind "confirm" with a round of 1 or more (phases/agree.py); FakeSpoke(readback=True) now sends that shape
+    orch, hub = rig({r: FakeSpoke(r, understand_goals=ONE, readback=True) for r in "ab"})
+    rec = await dlg.play(orch, hub, scenario(REQ, {"wait": "question", "optional": True, "do": "answer", "say": "x"}, OK))
+    await orch.close()
+    assert ("fleet", "question") not in who_kind(rec) and rec["ended"] == "terminal"
+
+
+def test_which_clarify_is_a_read_back():
+    from robot_fleet.orchestrator import _is_readback
+    assert _is_readback({"kind": "confirm", "round": 1}) and _is_readback({"kind": "confirm", "round": 3})
+    assert _is_readback({"question": "Is that right?"}) and _is_readback({"kind": "", "round": 0})            # an older or fake robot
+    assert not _is_readback({"round": 1}) and not _is_readback({"kind": None, "round": 2})                    # the understanding check
+    assert not _is_readback({"kind": "where_source", "round": 1}) and not _is_readback({"kind": "which_one", "round": 0})
+
+
+@pytest.mark.anyio
+async def test_the_read_back_without_a_round_is_still_not_a_question():
+    orch, hub = rig({r: FakeSpoke(r, understand_goals=ONE, readback=True) for r in "ab"})
+    rec = await dlg.play(orch, hub, scenario(REQ, {"wait": "question", "optional": True, "do": "answer", "say": "x"}, OK))
+    await orch.close()
+    assert ("fleet", "question") not in who_kind(rec) and rec["ended"] == "terminal"

@@ -15,7 +15,8 @@ class FakeSpoke:
                  real: bool = False, ask: Optional[str] = None, goals_for_answer: Optional[Callable[[str], list[dict]]] = None,
                  readback: bool = False, answer_timeout: float = 5.0,
                  holds: Optional[dict[str, str]] = None, plan_time: float = 0.0,
-                 run_ask: Optional[str] = None, run_ask_goals: Optional[set] = None, run_ask_listen: bool = False):
+                 run_ask: Optional[str] = None, run_ask_goals: Optional[set] = None, run_ask_listen: bool = False,
+                 check_ask: Optional[str] = None, goals_after_check: Optional[Callable[[str], list[dict]]] = None):
         self.robot_id = robot_id
         self.plan_actions = list(plan_actions)
         self.places = list(places)
@@ -28,6 +29,8 @@ class FakeSpoke:
         self.ask = ask                               # a question asked once while understanding (the person answers via answer())
         self.goals_for_answer = goals_for_answer     # answer text -> the goals the robot then understands (default: understand_goals)
         self.readback = readback                     # after `understand`, send the "Is that right?" clarify a real robot sends
+        self.check_ask = check_ask                   # after `understand`, a real question of round 1 and no kind (the robot's own understanding check)
+        self.goals_after_check = goals_after_check   # answer text -> the goals the robot understands after that answer (default: the same goals)
         self.answer_timeout = answer_timeout
         self.holds = holds                           # None: events carry no world; else goal_id -> object held at the end ("" or absent: nothing)
         self.plan_time = plan_time                   # seconds of planning before the first step_start (cancel cancels nothing until then)
@@ -70,13 +73,22 @@ class FakeSpoke:
             if self.goals_for_answer:
                 goals = list(self.goals_for_answer(self.answers[-1]))
         yield {"event": "understand", "goals": goals}
+        if self.check_ask:                           # a clarify of round 1 without a kind: a question, not the read-back
+            yield {"event": "clarify", "question": self.check_ask, "round": 1}
+            try:
+                await asyncio.wait_for(self._answered.wait(), self.answer_timeout)
+            except asyncio.TimeoutError:
+                yield {"event": "done", "status": "failed", "code": "unanswered", "msg": "no answer to the robot's question"}
+                return
+            if self.goals_after_check:
+                yield {"event": "understand", "goals": list(self.goals_after_check(self.answers[-1]))}
         if self.readback:
-            yield {"event": "clarify", "question": "Is that right?"}
+            yield {"event": "clarify", "question": "Is that right?", "round": 1, "kind": "confirm"}   # the shape robot_agent sends (phases/agree.py)
         yield {"event": "done", "status": "understood"}
 
     async def answer(self, text: str) -> bool:
         self.calls.append(("answer", text))
-        if not self.ask or self._answered.is_set():
+        if not (self.ask or self.check_ask) or self._answered.is_set():
             return False
         self.answers.append(text)
         self._answered.set()

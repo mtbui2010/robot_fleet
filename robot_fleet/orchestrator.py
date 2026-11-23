@@ -26,6 +26,14 @@ BUSY_COOLDOWN_S = 1.0          # a robot that refused "busy" is not offered a go
 POLL_S = 0.2                   # the run loop also wakes by itself (an operator lock release, a cooldown end)
 
 
+
+def _is_readback(ev: dict) -> bool:
+    """The robot's read-back of its goals ("... Is that right?"): robot_agent sends it as a clarify with kind "confirm" and a round of 1 or more
+    (phases/agree.py); an older or fake robot sends it with no kind and no round. A clarify with no kind and a round of 1 or more is the robot's own
+    understanding check (phases/answer.py) and any other kind (where_source, which_one ...) is a question: those go to the person."""
+    kind = ev.get("kind") or ""
+    return kind == "confirm" or (kind == "" and not ev.get("round"))
+
 class ApprovalError(Exception):
     """approve() on a plan that is not awaiting approval."""
 
@@ -239,9 +247,11 @@ class Orchestrator:
             self._robot_says(plan.plan_id, rid, ev)
             if kind == "understand":
                 goals = ev.get("goals") or []
-            elif kind in ("clarify", "ask", "question") and goals and ev.get("kind") in (None, "", "confirm"):
+            elif kind in ("clarify", "ask", "question") and goals and _is_readback(ev):
                 break       # goals in hand: this is the robot's read-back ("Is that right?"), not a question; closing the socket ends its run
-                # (a clarify of another kind, e.g. `where_source` "I don't see the mug here. Where is it?", is a real question even after the goals)
+                # (a clarify of another kind, e.g. `where_source` "I don't see the mug here. Where is it?", is a real question even after the goals;
+                # so is the robot's own understanding check: no kind and a round of 1 or more, "You mentioned the green cup. What should I do there?".
+                # Treating it as the read-back closed the socket before the robot could ask where the object is: 2026-11-23, sim run 4)
             elif kind in ("clarify", "ask", "question"):
                 q = str(ev.get("question") or ev.get("text") or "")
                 plan.questions.append(q)
