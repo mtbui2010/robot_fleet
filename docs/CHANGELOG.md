@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-23
+- Goal kinds, needs and footprints are read from the robot's manifest (robot_agent `GET /robot/manifest`: `goal_kinds`, `question_kinds`), not from a table in the manager. `RobotInfo` gains `goal_kinds` and `question_kinds` (default empty; `HttpSpoke.manifest` fills them). The old tables `_NEEDS` (scheduler.py) and `_CONTAINER_KINDS` (graph.py) are data now in `robot_fleet/compat/needs_v1.json` (label: robot_agent before the pack schema) and apply to every robot that reports no goal kinds: for those the answers are identical (differential test against copies of the old code, every action subset).
+- A robot that reports `goal_kinds` is feasible for a goal when the kind is there with `feasible: true` (its own rule; places still have to map to its keys). Intended difference for such robots: `deliver` and `give` become assignable, a `say` goal with a place needs MoveTo, and a kind the manager never heard of (`install`) can be assigned.
+- The footprint of a kind is fleet-wide (`robot_fleet/kinds.py`): robots that report the same footprint for a kind give the manager that one (`graph.footprint(goal, cfg, kinds)`, `build_plan(..., kinds=)`); two robots that report different ones are an error, named once in the log, and the kind is infeasible; a kind nobody reports keeps the old rule. Callers that do not pass `kinds` get the old rule (the orchestrator does not pass it yet).
+- Tests: `tests/test_manifest_needs.py`. Needs `compat/*.json` in the package data of `pyproject.toml` for a non-editable install (not yet added).
+
 ## 2026-11-22
 - Makefile: `make install`, `make run` (includes `make terminate`), `make terminate`, `status`, `logs`, `test`, `ci`; `.gitignore` (.venv, run/, env.local.mk, fleet.yaml); `fleet.yaml` and `env.local.mk` are machine specific and not committed.
 - `per_robot_objects` (top-level key of fleet.yaml, default `[]`): goals on an object that exists once per robot are independent and not sticky to one robot. Needed to run the same object type on two separate wall sections in parallel (PEX case study, pex_case round 5). Defaults unchanged. Tests: `tests/test_per_robot_objects.py`.

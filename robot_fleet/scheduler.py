@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from . import kinds as _kinds
 from .assign import Facts, Pick, choose, rules_of
 from .locks import LockTable
 from .models import Goal, GoalState, Outcome, Plan, PlanState, Release, RobotInfo
@@ -12,15 +14,7 @@ from .models import Goal, GoalState, Outcome, Plan, PlanState, Release, RobotInf
 if TYPE_CHECKING:
     from .config import FleetConfig
 
-# goal kind -> list of alternatives; each alternative is the set of plan actions all required.
-_NEEDS: dict[str, list[set[str]]] = {
-    "on": [{"Pick", "Place"}],
-    "in": [{"Pick", "PutIn"}, {"Pick", "Place"}],
-    "open": [{"Open"}],
-    "close": [{"Close"}],
-    "go": [{"MoveTo"}],
-    "say": [{"Say"}],
-}
+log = logging.getLogger(__name__)
 _TERMINAL = (GoalState.DONE, GoalState.FAILED, GoalState.CANCELED)
 _ASSIGNED = (GoalState.RELEASED, GoalState.RUNNING, GoalState.DONE, GoalState.FAILED)
 
@@ -35,23 +29,35 @@ def _holding_warning(goal_id: str, robot: str, held: dict[str, str]) -> str:
 class Scheduler:
     def __init__(self, cfg: "FleetConfig") -> None:
         self.cfg = cfg
+        self._clash_said: set[str] = set()              # conflict sentences already written to the log
 
     # -- feasibility -------------------------------------------------------
     def feasible_robots(self, goal: Goal, robots: dict[str, RobotInfo]) -> list[str]:
-        alts = _NEEDS.get(goal.type)
-        if alts is None:
-            return []                                   # unknown kind: infeasible
+        """The robots that can take `goal`: each answers for itself when it reports goal kinds, else the table of
+        compat/needs_v1.json applies (kinds.can_take). A kind on which two robots report different footprints is
+        infeasible (said once in the log): the footprint of a kind is fleet-wide."""
+        specs, clash = self.fleet_kinds(robots)
+        if goal.type in clash:
+            return []
         from .graph import footprint
-        places = footprint(goal, self.cfg).places
+        places = footprint(goal, self.cfg, specs).places
         out = []
         for rid in sorted(robots):
-            have = set(robots[rid].plan_actions)
-            if not any(alt <= have for alt in alts):
+            if not _kinds.can_take(robots[rid], goal.type):
                 continue
             if any(self.cfg.robot_key(p, rid) is None for p in places):
                 continue
             out.append(rid)
         return out
+
+    def fleet_kinds(self, robots: dict[str, RobotInfo]) -> tuple[dict, dict]:
+        """(specs, conflicts) of the footprints the robots report (kinds.fleet_kinds); a new conflict is logged once."""
+        specs, clash = _kinds.fleet_kinds(robots)
+        for line in _kinds.conflict_lines(clash):
+            if line not in self._clash_said:
+                self._clash_said.add(line)
+                log.error(line)
+        return specs, clash
 
     # -- transitions -------------------------------------------------------
     def refresh(self, plan: Plan) -> None:
@@ -102,7 +108,7 @@ class Scheduler:
     def _pick(self, plan: Plan, node, robots, free: set, held: dict, facts: "Facts | None") -> "Pick | None":
         """The robot for a READY goal, or a Pick that waits; None when no feasible free robot (a sticky goal waits for its robot)."""
         feas = self.feasible_robots(node.goal, robots)
-        stick = self._sticky_robot(plan, node)
+        stick = self._sticky_robot(plan, node, self.fleet_kinds(robots)[0])
         if stick is not None:
             feas = [r for r in feas if r == stick]              # the robot that holds the object's state, or wait for it
         cands = [r for r in feas if r in free]
@@ -121,15 +127,15 @@ class Scheduler:
             text = (text + " " if text else "") + f"{gid}: robot {rid} failed its last {k} {kind} goals and no other feasible robot was free"
         return text
 
-    def _sticky_robot(self, plan: Plan, node) -> "str | None":
+    def _sticky_robot(self, plan: Plan, node, kinds: "dict | None" = None) -> "str | None":
         """The robot of a predecessor that shares an object with `node` (policy sticky_chains), else None."""
         if not getattr(self.cfg.policy, "sticky_chains", False):
             return None
         from .graph import footprint
-        mine = footprint(node.goal, self.cfg).objects
+        mine = footprint(node.goal, self.cfg, kinds).objects
         for a in node.after:
             pa = plan.nodes[a]
-            if pa.robot and mine & footprint(pa.goal, self.cfg).objects:
+            if pa.robot and mine & footprint(pa.goal, self.cfg, kinds).objects:
                 return pa.robot
         return None
 

@@ -7,6 +7,7 @@ from fnmatch import fnmatchcase
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from . import kinds as _kinds
 from .models import Goal, GoalNode, GoalState, Plan, PlanState
 
 if TYPE_CHECKING:  # the config module is written by another stream; only its attribute names are used
@@ -23,25 +24,20 @@ class Footprint:
     places: frozenset[str]          # LOGICAL place names
 
 
-_CONTAINER_KINDS = ("open", "close")   # the object of these is the container: it also counts as a place
-
-
 def _per_robot(name: str, cfg: "FleetConfig") -> bool:
     """True when `name` matches an entry of cfg.per_robot_objects (case-insensitive; an entry may use fnmatch wildcards: `*pex*`)."""
     low = name.casefold()
     return any(fnmatchcase(low, str(p).casefold()) for p in getattr(cfg, "per_robot_objects", ()))
 
 
-def footprint(goal: Goal, cfg: "FleetConfig") -> Footprint:
-    """Logical resources used by a goal. A place not in cfg.places is robot-private and conflicts with nothing."""
-    objects = frozenset([goal.object]) if goal.object and not _per_robot(goal.object, cfg) else frozenset()
-    keys = [goal.from_, goal.to]
-    if goal.type in _CONTAINER_KINDS:
-        keys.append(goal.object)
+def footprint(goal: Goal, cfg: "FleetConfig", kinds: "dict | None" = None) -> Footprint:
+    """Logical resources used by a goal. A place not in cfg.places is robot-private and conflicts with nothing.
+    Which goal slots are objects and which are places comes from `kinds` (the fleet-wide footprints the robots report,
+    kinds.fleet_kinds), else from compat/needs_v1.json: the old rule (object; from, to; and for open / close the object too)."""
+    spec = _kinds.spec_for(goal.type, kinds)
+    objects = frozenset(o for o in _kinds.keys(goal, spec["objects"]) if not _per_robot(o, cfg))
     places: set[str] = set()
-    for key in keys:
-        if not key:
-            continue
+    for key in _kinds.keys(goal, spec["places"]):
         for robot in cfg.robots:
             logical = cfg.logical_of(robot.id, key)
             if logical:
@@ -59,9 +55,9 @@ def _hints_from_text(text: str, goals: list[Goal], cfg: "FleetConfig") -> list[t
     return []
 
 
-def _build(goals: list[Goal], cfg: "FleetConfig", hints: list[tuple[int, int]]) -> tuple[list[str], dict[str, set[str]], list[Footprint]]:
+def _build(goals: list[Goal], cfg: "FleetConfig", hints: list[tuple[int, int]], kinds: "dict | None" = None) -> tuple[list[str], dict[str, set[str]], list[Footprint]]:
     ids = [f"g{i + 1}" for i in range(len(goals))]
-    fps = [footprint(g, cfg) for g in goals]
+    fps = [footprint(g, cfg, kinds) for g in goals]
     after: dict[str, set[str]] = {gid: set() for gid in ids}
     for j in range(len(goals)):
         for i in range(j):
@@ -85,16 +81,18 @@ def _build(goals: list[Goal], cfg: "FleetConfig", hints: list[tuple[int, int]]) 
     return ids, after, fps
 
 
-def build_graph(goals: list[Goal], cfg: "FleetConfig", order_hints: list[tuple[int, int]] | None = None) -> dict[str, set[str]]:
+def build_graph(goals: list[Goal], cfg: "FleetConfig", order_hints: list[tuple[int, int]] | None = None,
+                kinds: "dict | None" = None) -> dict[str, set[str]]:
     """goal_id -> set of goal ids it comes after."""
-    return _build(goals, cfg, list(order_hints or []))[1]
+    return _build(goals, cfg, list(order_hints or []), kinds)[1]
 
 
 def build_plan(plan_id: str, text: str, goals: list[Goal], cfg: "FleetConfig",
-               order_hints: list[tuple[int, int]] | None = None, lang: str = "en") -> Plan:
-    """Plan with nodes g1..gN. order_hints None: derived from the goal list order only if the text has an order word."""
+               order_hints: list[tuple[int, int]] | None = None, lang: str = "en", kinds: "dict | None" = None) -> Plan:
+    """Plan with nodes g1..gN. order_hints None: derived from the goal list order only if the text has an order word.
+    kinds: the fleet-wide footprints the robots report (kinds.fleet_kinds); None: the old rule for every kind."""
     hints = _hints_from_text(text, goals, cfg) if order_hints is None else list(order_hints)
-    ids, after, fps = _build(goals, cfg, hints)
+    ids, after, fps = _build(goals, cfg, hints, kinds)
     nodes: dict[str, GoalNode] = {}
     for gid, goal, fp in zip(ids, goals, fps):
         deps = sorted(after[gid], key=lambda s: int(s[1:]))

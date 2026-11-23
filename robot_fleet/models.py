@@ -113,6 +113,8 @@ class RobotInfo(BaseModel):
     places: list[str] = Field(default_factory=list)              # the robot's own ENV keys
     site: str = ""
     real: bool = True
+    goal_kinds: dict[str, Any] = Field(default_factory=dict)     # kind -> {feasible, needs, slots, footprint?} as the robot reports it ({}: it reports none)
+    question_kinds: list[str] = Field(default_factory=list)      # the kinds the robot's questions carry ([]: it reports none)
 
 
 class CancelResult(BaseModel):

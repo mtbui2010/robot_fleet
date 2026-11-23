@@ -18,6 +18,16 @@ _END = ("done", "refused")
 PLANNER = "sage"
 
 
+def _goal_kinds(value: Any) -> dict[str, Any]:
+    """The `goal_kinds` of a manifest answer as a kind -> row dict; {} when the robot reports none (or something else)."""
+    return {str(k): v for k, v in value.items() if isinstance(v, dict)} if isinstance(value, dict) else {}
+
+
+def _question_kinds(value: Any) -> list[str]:
+    """The `question_kinds` of a manifest answer: its strings, in order; [] when the robot reports none."""
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
 def _ws_url(base: str) -> str:
     b = base.rstrip("/")
     if b.startswith("https://"):
@@ -57,7 +67,8 @@ class HttpSpoke:
         d = await self._get("/robot/manifest")
         return RobotInfo(id=self.robot_id, version=str(d.get("version", "")),
                          plan_actions=list(d.get("plan_actions") or []), places=list(d.get("places") or []),
-                         site=str(d.get("site", "") or ""))
+                         site=str(d.get("site", "") or ""), goal_kinds=_goal_kinds(d.get("goal_kinds")),
+                         question_kinds=_question_kinds(d.get("question_kinds")))
 
     async def status(self) -> dict[str, Any]:
         try:

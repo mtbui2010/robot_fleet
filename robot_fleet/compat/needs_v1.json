@@ -1,0 +1,16 @@
+{
+  "source": "robot_agent before the pack schema: the table the manager kept by hand (robot_fleet/scheduler.py _NEEDS and robot_fleet/graph.py _CONTAINER_KINDS at 0dc947c)",
+  "needs": {
+    "on": [["Pick", "Place"]],
+    "in": [["Pick", "PutIn"], ["Pick", "Place"]],
+    "open": [["Open"]],
+    "close": [["Close"]],
+    "go": [["MoveTo"]],
+    "say": [["Say"]]
+  },
+  "footprint": {
+    "open": {"objects": ["object"], "places": ["from", "to", "object"]},
+    "close": {"objects": ["object"], "places": ["from", "to", "object"]}
+  },
+  "footprint_default": {"objects": ["object"], "places": ["from", "to"]}
+}
