@@ -2,7 +2,7 @@
 source: "owner, 2026-11-21; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json"
 robots:
   - id: a
-    url: http://127.0.0.1:8001      # container kcare_sim, ROS domain 77 (its actuation is stuck, see sim_setup.md)
+    url: http://127.0.0.1:8001      # container kcare_sim_humble, ROS domain 77 (its actuation is stuck, see sim_setup.md)
     real: false
   - id: b
     url: http://127.0.0.1:8002      # container kcare_sim_b, ROS domain 78, host id sim_b

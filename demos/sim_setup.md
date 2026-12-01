@@ -3,7 +3,7 @@
 ## What runs
 | | robot A | robot B |
 |---|---|---|
-| container | `kcare_sim` (existing, not touched) | `kcare_sim_b` (new, same image `kcare-sim:humble`) |
+| container | `kcare_sim_humble` (existing, not touched) | `kcare_sim_b` (new, same image `kcare-sim:humble`) |
 | API (robot_agent / kcare_robot) | http://127.0.0.1:8001 | http://127.0.0.1:8002 |
 | ROS_DOMAIN_ID | 77 | 78 |
 | SIM_ROOT in the container | `/sim` | `/sim/inst2` (own mjcf, config, out, kcare_sim_configs; code, assets, venv by symlink) |
@@ -19,7 +19,7 @@ NOT shared: ROS (domains 77/78), MuJoCo world, kcare configs, object memory, run
 ## Start / check / stop
 ```bash
 # robot A (when it is not running; do not run this if it is)
-docker exec kcare_sim bash -lc 'cd /sim && bash scripts/run_house.sh start'      # status | stop
+docker exec kcare_sim_humble bash -lc 'cd /sim && bash scripts/run_house.sh start'      # status | stop
 # robot B
 docker exec -e SIM_ROOT=/sim/inst2 -e PORT=8002 -e ROBOT_AGENT_HOST=sim_b kcare_sim_b bash -lc 'cd /sim/inst2 && bash scripts/run_house.sh start'    # status | stop
 # check
@@ -28,11 +28,11 @@ curl -s -X POST localhost:8002/skill/head_state -H 'Content-Type: application/js
 curl -s localhost:8002/runs
 curl -s -X POST localhost:8002/skill/mobile_pose -H 'Content-Type: application/json' -d '{}'   # {"pose":[x,y,rz]} in the map
 ```
-Stop both: the two `stop` commands above (the container `kcare_sim_b` can then stay; `docker stop kcare_sim_b` is also fine). Container B was created with
-`KCARE_SIM_ROS_DOMAIN=78 make mujoco-container KCARE_SIM_CONTAINER=kcare_sim_b` (details: `kcare_sim/docs/two_robots.md`). `restart: unless-stopped` is set on B: it comes back with docker, the house inside does NOT (start it again).
+Stop both: the two `stop` commands above (the container `kcare_sim_b` can then stay; `docker stop kcare_sim_b` is also fine). Container B is created with
+`make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8002` (the old `KCARE_SIM_ROS_DOMAIN=78 make mujoco-container ...` and `kcare_sim/docs/two_robots.md` no longer exist; this is the planned interface of kcare_sim, being implemented in parallel: since kcare_sim ros-run). kcare_sim's own default ports are now 8001 for humble and 8002 for jazzy, so a humble second sim on 8002 needs `PORT=8002` only while no jazzy sim runs. `restart: unless-stopped` is set on B: it comes back with docker, the house inside does NOT (start it again).
 
 ## LLM
-Site `sim_house` connection `ollama` (type llm, active): `http://127.0.0.1:11434`, model `qwen3-vl:8b-instruct`, num_ctx 8192 (`OLLAMA_NUM_CTX=8192` set by run_house.sh). Planner options (planner_d1.json) use the model `hl-understand-p3-s700` for understanding. Ollama also on 192.168.0.6:11434 (same four models: `qwen3-vl:30b-a3b-instruct`, `hl-understand-p3-s700`, `qwen3-vl:8b-instruct`, `qwen3-vl:8b`). Checked: `curl localhost:11434/api/tags` answers from inside `kcare_sim` and `kcare_sim_b` (host network). End to end on B: `WS /ws/agent` prompt "go to the sofa" -> plan `move::sofa@living room` in 4 s -> executed, `done success` (26 s). Both robots share ONE Ollama: the model loads into the GPU (about 4.4 GB) on the first call and leaves after the idle time.
+Site `sim_house` connection `ollama` (type llm, active): `http://127.0.0.1:11434`, model `qwen3-vl:8b-instruct`, num_ctx 8192 (`OLLAMA_NUM_CTX=8192` set by run_house.sh). Planner options (planner_d1.json) use the model `hl-understand-p3-s700` for understanding. Ollama also on 192.168.0.6:11434 (same four models: `qwen3-vl:30b-a3b-instruct`, `hl-understand-p3-s700`, `qwen3-vl:8b-instruct`, `qwen3-vl:8b`). Checked: `curl localhost:11434/api/tags` answers from inside `kcare_sim_humble` and `kcare_sim_b` (host network). End to end on B: `WS /ws/agent` prompt "go to the sofa" -> plan `move::sofa@living room` in 4 s -> executed, `done success` (26 s). Both robots share ONE Ollama: the model loads into the GPU (about 4.4 GB) on the first call and leaves after the idle time.
 Note: the option `goals_only` is not honoured by this robot_agent yet (the prompt was executed, not only understood); `GET /robot/manifest` returns 404 (the robot-side seams of SPEC section 5 are not in this build).
 
 ## GPU (RTX 3090, 24.6 GB)
@@ -55,7 +55,7 @@ Objects (16, start on): apple, banana, orange, mug on `desk@study room`; cracker
 Bug found and fixed (uncommitted): `kcare_sim_app.py` `patch_place_for_stacking` called `orig(node, **kwargs)`; every `place` failed with "wrapper: unexpected positional args". Now `orig(node=node, **kwargs)`. Robot A still runs the old code until its kcare API is restarted, so `place` fails on A.
 
 ## Robot A is stuck (not caused by this setup)
-A's sim publishes (joint_states 30 Hz) and read-only skills answer (head_state, lift_state, mobile_pose), but every skill that sends a ROS action hangs or times out: `move counter@kitchen` and `move home` (no reply in 200 s / 60 s, pose stayed 0,0,0), `lift` ("timed out waiting for result"), `moveh`, `find` (no reply in 60 s). The same stayed true with robot B stopped, so B is not the cause. The bridge process there (`house_bridge.py`, up 1 d 19 h) uses ~435 % CPU. I may not restart A. To repair it (owner decision): `docker exec kcare_sim bash -lc 'cd /sim && bash scripts/run_house.sh restart-sim'` then `restart-kcare`. Until then only B can do actions; for a demo with two working robots A has to be restarted (or B stopped and a new instance used, GPU permitting).
+A's sim publishes (joint_states 30 Hz) and read-only skills answer (head_state, lift_state, mobile_pose), but every skill that sends a ROS action hangs or times out: `move counter@kitchen` and `move home` (no reply in 200 s / 60 s, pose stayed 0,0,0), `lift` ("timed out waiting for result"), `moveh`, `find` (no reply in 60 s). The same stayed true with robot B stopped, so B is not the cause. The bridge process there (`house_bridge.py`, up 1 d 19 h) uses ~435 % CPU. I may not restart A. To repair it (owner decision): `docker exec kcare_sim_humble bash -lc 'cd /sim && bash scripts/run_house.sh restart-sim'` then `restart-kcare`. Until then only B can do actions; for a demo with two working robots A has to be restarted (or B stopped and a new instance used, GPU permitting).
 Also: `/runs` of A lists one old run (2026-11-19); a dashboard from 192.168.0.203 polls A.
 
 ## Limits
