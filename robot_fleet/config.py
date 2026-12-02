@@ -20,6 +20,7 @@ class RobotCfg(BaseModel):
     id: str
     url: str
     real: bool = True            # a robot that does not declare `real` is REAL
+    start_hint: Optional[str] = None   # OPTIONAL data: how to start this robot; `preflight` prints it when the robot does not answer
 
     @field_validator("id")
     @classmethod
