@@ -64,6 +64,7 @@ extra_css:
 nav:
   - Home: index.md
   - Start:
+      - Where robot_fleet fits: start/where-it-fits.md
       - Key ideas: start/key-ideas.md
       - Architecture: start/architecture.md
       - Run the fleet manager: start/run-the-fleet.md

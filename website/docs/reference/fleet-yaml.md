@@ -4,7 +4,7 @@ The one file that declares the fleet. SOURCE: `robot_fleet/config.py` (pydantic 
 
 ## Label rule
 
-The file must have a `source` string, or `assumed: true`. A file with neither is refused. When the manager writes the file back after a runtime edit, it keeps these two keys. It does not keep YAML comments.
+A file with content must have a `source` string, or `assumed: true`. A file with neither is refused. An empty file (or one with only comments) is valid: a fleet with no robots, and `robots` may be left out of a labelled file (`robot_fleet/config.py:121`). When the manager writes the file back after a runtime edit, it keeps these two keys. It does not keep YAML comments.
 
 ## Example
 

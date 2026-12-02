@@ -7,13 +7,22 @@
 
 - A checkout of `robot_fleet` and a checkout of `robot_agent`.
 - One or more `robot_agent` processes that are already running. One process is one robot.
-- A `fleet.yaml` that names them. Start from `demos/fleet.symbolic.yaml` or `demos/fleet.sim.yaml`. The real `fleet.yaml` is machine specific and not committed.
+- Optional: a `fleet.yaml` that names them. Start from `demos/fleet.symbolic.yaml` or `demos/fleet.sim.yaml`. The real `fleet.yaml` is machine specific and not committed.
+
+## Is fleet.yaml required?
+
+No. An empty or missing `fleet.yaml` means a fleet with no robots yet. SOURCE: `robot_fleet/config.py:121` (an empty file loads as a fleet labelled `assumed`) and `docs/CHANGELOG.md`.
+
+- `make run` with no `fleet.yaml` and no `FLEET=` creates an empty `fleet.yaml` and prints a note (`Makefile`, `CONFIG_CREATE`). Then you add the robots in the dashboard. Each add is `PUT /fleet/robots/{id}` and is saved into the file (`docs/SPEC.md`, section 6).
+- `make run FLEET=sim` (or another preset from `make fleets`) uses `demos/fleet.<name>.yaml` when there is no `fleet.yaml`.
+- A file that has content still needs a `source` label or `assumed: true`, or it is refused.
 
 ## Install and run
 
 ```bash
 make install            # creates .venv; robot_agent comes from ROBOT_AGENT_DIR in env.local.mk
-make run CONFIG=fleet.yaml PORT=8100
+make run                # no fleet.yaml: creates an empty one (no robots); add robots in the dashboard
+make run CONFIG=fleet.yaml PORT=8100   # an explicit config, as before
 make status
 make logs
 make terminate          # stops only the manager that make run started on that port
