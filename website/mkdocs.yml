@@ -1,0 +1,78 @@
+site_name: robot_fleet
+site_description: A fleet manager that knows no robot by name. Robots, places, zones, policy and voice are declared data.
+site_url: https://mtbui2010.github.io/robot_fleet/
+repo_url: https://github.com/mtbui2010/robot_fleet
+repo_name: mtbui2010/robot_fleet
+edit_uri: edit/master/website/docs/
+copyright: robot_fleet documentation
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - assets/extra.css
+
+# The two concept pages dialogue-and-llm-bt.md and assigning-work.md are written
+# by another author. Until they exist, `mkdocs build --strict` warns about them.
+nav:
+  - Home: index.md
+  - Start:
+      - Key ideas: start/key-ideas.md
+      - Architecture: start/architecture.md
+      - Run the fleet manager: start/run-the-fleet.md
+  - Concepts:
+      - concepts/index.md
+      - Generality: concepts/generality.md
+      - Dialogue and the LLM + behaviour tree: concepts/dialogue-and-llm-bt.md
+      - Assigning work, conflicts and failures: concepts/assigning-work.md
+  - Reference:
+      - fleet.yaml: reference/fleet-yaml.md
+      - HTTP and WebSocket API: reference/api.md
+      - Known limits: reference/known-limits.md
