@@ -63,11 +63,18 @@ def test_only_the_pid_file_is_ever_killed(world):
     assert "pkill" not in out and "killall" not in out and "kill $pid" in out
 
 
-def test_default_fleet_is_symbolic_and_the_line_says_so(world):
+def test_no_fleet_yaml_and_no_fleet_asked_makes_an_empty_fleet_and_says_so(world):
     out = dry(world, "run", "AUTO_INSTALL=0")
+    assert ': > "fleet.yaml"' in out                                   # the empty file is created
+    assert "no fleet.yaml: created an empty one" in out and "add them in the dashboard" in out
+    assert '--config "fleet.yaml"' in out and "demos/fleet." not in out
+
+
+def test_fleet_asked_on_the_command_line_uses_the_preset_when_there_is_no_fleet_yaml(world):
+    out = dry(world, "run", "AUTO_INSTALL=0", "FLEET=symbolic")
     assert "no fleet.yaml: using demos/fleet.symbolic.yaml" in out
     assert "cp it to fleet.yaml" in out and "FLEET=sim" in out
-    assert '--config "demos/fleet.symbolic.yaml"' in out
+    assert '--config "demos/fleet.symbolic.yaml"' in out and ': > "fleet.yaml"' not in out
 
 
 def test_fleet_variable_picks_another_preset(world):
@@ -100,7 +107,7 @@ def test_fleets_lists_the_presets_with_what_they_need(world):
 
 def test_preflight_runs_after_the_config_line_and_before_the_manager(world):
     out = dry(world, "run", "AUTO_INSTALL=0")
-    assert out.index("using demos/fleet.symbolic.yaml") < out.index("-m robot_fleet preflight") < out.index("-m robot_fleet serve")
+    assert out.index("created an empty one") < out.index("-m robot_fleet preflight") < out.index("-m robot_fleet serve")
 
 
 def test_up_line_shows_the_lan_address_only_for_host_0_0_0_0(world):

@@ -236,3 +236,19 @@ def test_scheduler_gives_a_ready_goal_to_a_newly_added_robot():
         assert [g["robot"] for g in done["goals"] if g["state"] == "done"] == ["n1"]
         assert ("run_goal", waiting[0]["goal_id"], 1) in spokes["n1"].calls
         client.post("/fleet/stop")
+
+
+def test_an_empty_fleet_file_gets_its_robots_from_the_api(tmp_path):
+    p = tmp_path / "fleet.yaml"
+    p.write_text("")                                                   # make run creates this when there is no fleet.yaml
+    cfg = load(p)
+    reg = Registry(cfg, {}, make_spoke=lambda rid, url: FakeSpoke(rid))
+    orch = Orchestrator(cfg, reg, Scheduler(cfg), LockTable(), EventHub())
+    with TestClient(create_app(orch, str(p))) as client:
+        assert client.get("/fleet/robots").json() == []                # no robot yet: not an error
+        assert client.get("/fleet/config").json()["robots"] == []
+        r = put(client, "a", url="http://x/a", real=False)
+        assert r.status_code == 200 and r.json()["persisted"] is True
+        back = load(p)                                                  # the file now holds the robot and keeps a label
+        assert [x.id for x in back.robots] == ["a"] and back.assumed
+        assert [v["id"] for v in client.get("/fleet/robots").json()] == ["a"]

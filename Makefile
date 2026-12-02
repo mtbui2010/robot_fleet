@@ -54,9 +54,14 @@ ifeq ($(origin CONFIG),undefined)
   ifneq ($(wildcard fleet.yaml),)
     CONFIG      := fleet.yaml
     CONFIG_NOTE := config: fleet.yaml$(if $(filter command line,$(origin FLEET)), (FLEET=$(FLEET) is ignored while fleet.yaml exists))
-  else
+  else ifeq ($(origin FLEET),command line)
     CONFIG      := demos/fleet.$(FLEET).yaml
     CONFIG_NOTE := no fleet.yaml: using $(CONFIG) (cp it to fleet.yaml to edit; FLEET=sim picks another preset)
+  else
+    # no fleet.yaml and no preset asked for: an EMPTY fleet.yaml (no robots), the robots are added in the dashboard and saved into it
+    CONFIG        := fleet.yaml
+    CONFIG_CREATE := 1
+    CONFIG_NOTE   := no fleet.yaml: created an empty one (a fleet with no robots: add them in the dashboard; FLEET=$(FLEET) uses a preset instead)
   endif
 endif
 
@@ -92,6 +97,7 @@ fleets:
 
 # `run` includes `terminate`: a second `make run` restarts the manager this Makefile started; it never touches a process it did not start
 run: $(ENSURE) $(STOPOLD)
+	$(if $(CONFIG_CREATE),: > "$(CONFIG)")
 	if [ ! -f "$(CONFIG)" ]; then
 	  $(if $(CONFIG_IS_DEFAULT),echo "config not found: $(CONFIG) (FLEET=$(FLEET)). Presets: $(PRESETS); or cp one to fleet.yaml",echo "config not found: $(CONFIG). Create it (cp demos/fleet.symbolic.yaml fleet.yaml and edit) or pass CONFIG=...")
 	  exit 1; fi

@@ -15,6 +15,9 @@ Status: DEMO. Decided by the owner (2026-11-21): two-tier design A (the manager 
 Two robots of the same skills, same real space, DIFFERENT maps: the manager never uses coordinates; it uses logical place names mapped to each robot's own ENV key.
 
 ## 2. Data: `fleet.yaml` (declared, labelled)
+
+An empty file is valid: a fleet with no robots (labelled `assumed`); robots are then added at runtime (section 6) and written back into the file.
+
 ```yaml
 source: "owner, 2026-11-21"          # or: assumed: true      (no label: the file is refused)
 robots:

@@ -63,7 +63,7 @@ class PolicyCfg(BaseModel):
 class FleetConfig(BaseModel):
     source: Optional[str] = None
     assumed: bool = False
-    robots: list[RobotCfg]
+    robots: list[RobotCfg] = []      # none yet: robots are added in the dashboard (PUT /fleet/robots/{id})
     places: dict[str, dict[str, str]] = {}
     exclusive: list[str] = []
     # objects that exist once PER ROBOT (each robot works its own copy, e.g. the same pipe type at two separate wall sections): two goals on
@@ -118,6 +118,8 @@ def load(path) -> FleetConfig:
         raw = yaml.safe_load(p.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as e:
         raise ConfigError(f"{p}: cannot read: {e}") from e
+    if raw is None:                  # an empty file (or only comments): a fleet with no robots; `assumed` = nothing was declared
+        return build({"assumed": True})
     if not isinstance(raw, dict):
         raise ConfigError(f"{p}: the top level must be a mapping")
     if not raw.get("source") and raw.get("assumed") is not True:

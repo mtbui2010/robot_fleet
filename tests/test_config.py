@@ -79,3 +79,21 @@ def test_voice_policy_defaults_to_the_fleet_speaking_and_robots_silent_and_refus
     assert PolicyCfg(robot_voice="failures").robot_voice == "failures"
     with pytest.raises(ValidationError):
         PolicyCfg(robot_voice="loud")
+
+
+# ── an empty file is a fleet with no robots (they are added in the dashboard) ──
+@pytest.mark.parametrize("text", ["", "\n\n", "# robots are added in the dashboard\n"])
+def test_empty_file_is_a_fleet_without_robots(tmp_path, text):
+    cfg = load(_w(tmp_path, text))
+    assert cfg.robots == [] and cfg.assumed and cfg.places == {}        # the label says: nothing was declared, nothing is claimed
+
+
+def test_a_file_with_content_still_needs_a_label_and_a_mapping(tmp_path):
+    with pytest.raises(ConfigError, match="source"):
+        load(_w(tmp_path, "places: {}\n"))
+    with pytest.raises(ConfigError, match="mapping"):
+        load(_w(tmp_path, "- just a list\n"))
+
+
+def test_robots_may_be_left_out_of_a_labelled_file(tmp_path):
+    assert load(_w(tmp_path, "source: x\n")).robots == []
