@@ -15,7 +15,7 @@ Only the fleet speaks. A robot's own `say` lines are not forwarded (`policy.robo
 
 ## The scripted person: `demos/dialogue.py`
 ```
-python demos/dialogue.py --config demos/fleet.sim.yaml [--only clear_two_goals,ambiguous_fruit,change_mind_and_stop] [--out-dir demos/results]
+python demos/dialogue.py --config demos/fleet.sim_two_humble.yaml [--only clear_two_goals,ambiguous_fruit,change_mind_and_stop] [--out-dir demos/results]
 ```
 Plays `demos/dialogues.json` (a person simulation: every user line is in the file) against an in-process manager (same construction as `run_demo.py`; `approval: required` is forced in memory). A turn: `{do: request|answer|approve|reject|stop, say, wait?: question|awaiting_approval|running|goal_running|done, delay_s?, timeout_s?, optional?}`. A wait that can no longer come true (the plan was refused) ends the script, stops every robot and records `ended: "aborted: ..."`; an `optional` turn (the robot may not ask) is skipped and the timeline says so.
 

@@ -1,0 +1,4 @@
+# Justified exceptions to forbidden_names.txt: `<file> <name>   <reason>`. Baseline of 2026-12-02: these are the only hits.
+# Both are the example of an fnmatch wildcard in a COMMENT that documents the config key per_robot_objects; no behaviour depends on them.
+robot_fleet/config.py pex   # comment: "wildcards (`*pex*`: a model may name the object 'PEX pipe' ...)"
+robot_fleet/graph.py pex    # docstring of the matcher: "an entry may use fnmatch wildcards: `*pex*`"

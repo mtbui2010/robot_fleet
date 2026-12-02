@@ -1,6 +1,6 @@
 """Play a scripted person against the fleet manager (in process) and record the conversation for a video.
 
-usage: python demos/dialogue.py --config demos/fleet.sim.yaml [--scenarios demos/dialogues.json] [--only a,b] [--out-dir demos/results]
+usage: python demos/dialogue.py --config demos/fleet.sim_two_humble.yaml [--scenarios demos/dialogues.json] [--only a,b] [--out-dir demos/results]
 Each scenario is a list of USER turns read from the file (a person simulation, not an LLM). A turn:
   {"do": "request|answer|approve|reject|stop", "say": "<what the person says>",
    "wait": "question|awaiting_approval|running|goal_running|done" (optional: wait for this first),

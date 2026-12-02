@@ -1,9 +1,11 @@
+# needs: one symbolic_robot home server: in symbolic_robot `make run ROBOT=home PORT=8011` (symbolic_setup.md)
 # The same, ONE symbolic robot (a), for the comparison.
 source: "symbolic_robot home domain, house senior_flat: places of symbolic_robot/domains/home/houses/senior_flat.yaml (the ENV keys are the place ids, as GET /robot/manifest lists them); written 2026-11-21 for the framework check"
 robots:
   - id: a
     url: http://127.0.0.1:8011      # symbolic_robot home server (see symbolic_setup.md)
     real: false
+    start_hint: "in symbolic_robot: make run ROBOT=home PORT=8011"
 places:                             # logical place -> ENV key of each robot (both robots: the same house layout, two separate worlds)
   living_armchair: {a: "armchair@living"}
   living_coffee_table: {a: "coffee_table@living"}

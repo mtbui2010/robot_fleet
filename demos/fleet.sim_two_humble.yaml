@@ -1,0 +1,29 @@
+# needs: two HUMBLE kcare_sim houses: in kcare_sim `make run ROS_DISTRO=humble` (8001) and a second one `make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003`
+# The old demo: two simulated kcare robots of the SAME ROS release in two SEPARATE MuJoCo houses (see sim_setup.md). 8002 is jazzy's default port, so sim B uses 8003.
+source: "owner, 2026-11-21; sim B start command and port 8003 updated 2026-12-02; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json"
+robots:
+  - id: a
+    url: http://127.0.0.1:8001      # container kcare_sim_humble, ROS domain 31 (kcare_sim default for humble)
+    real: false
+    start_hint: "in kcare_sim: make run ROS_DISTRO=humble"
+  - id: b
+    url: http://127.0.0.1:8003      # container kcare_sim_b, ROS domain 78
+    real: false
+    start_hint: "in kcare_sim: make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003"
+places:                             # logical place -> ENV key of each robot (identical layout in both containers)
+  living_sofa:     {a: "sofa@living room",          b: "sofa@living room"}
+  living_side:     {a: "side table@living room",    b: "side table@living room"}
+  study_desk:      {a: "desk@study room",           b: "desk@study room"}
+  kitchen_drawer:  {a: "drawer@kitchen",            b: "drawer@kitchen"}
+  kitchen_counter: {a: "counter@kitchen",           b: "counter@kitchen"}
+  kitchen_shelf:   {a: "shelf@kitchen",             b: "shelf@kitchen"}
+  dining_table:    {a: "dining table@kitchen",      b: "dining table@kitchen"}
+  laundry_washer:  {a: "washer@laundry room",       b: "washer@laundry room"}
+  bedroom_chest:   {a: "chest@bedroom",             b: "chest@bedroom"}
+  bedroom_stool:   {a: "stool@bedroom",             b: "stool@bedroom"}
+  restroom_shelf:  {a: "shelf@restroom",            b: "shelf@restroom"}
+exclusive: [kitchen_counter, dining_table, kitchen_drawer, study_desk]
+policy:
+  on_fail: continue_independent
+  approval: auto                    # allowed: both robots are real: false (use required for a first look)
+  understand_with: first_idle

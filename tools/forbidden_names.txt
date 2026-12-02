@@ -1,0 +1,11 @@
+# Names of robots, sites and cases that must not appear in robot_fleet/*.py (CLAUDE.md rule 2: they are data in fleet.yaml).
+# One name per line (whole word, any case). Tests, demos and docs are not checked. Add a name when a new robot or site appears.
+kcare
+kaair
+mobile_pose
+sim_house
+humble
+jazzy
+senior_flat
+symbolic_robot
+pex

@@ -1,6 +1,21 @@
-# Two simulated kcare robots (set up 2026-11-21)
+# Simulated kcare robots for the fleet manager
 
-## What runs
+## Default: the two ROS releases of kcare_sim (`demos/fleet.sim.yaml`, `make run FLEET=sim`)
+Two terminals in the kcare_sim checkout, one per release (each is its own container, ROS domain and house; stop one: `make terminate ROS_DISTRO=<release>`):
+| robot id | command (in kcare_sim) | container | API (URL in the preset) | ROS domain |
+|---|---|---|---|---|
+| `humble` | `make run ROS_DISTRO=humble` | `kcare_sim_humble` | http://127.0.0.1:8001 | 31 |
+| `jazzy` | `make run ROS_DISTRO=jazzy` | `kcare_sim_jazzy` | http://127.0.0.1:8002 | 32 |
+
+Then here: `make run FLEET=sim`. The manager runs preflight first: a robot that does not answer is a WARNING with the `start_hint` of the preset (the command above); the manager starts anyway.
+The two houses are two SEPARATE worlds (as below). `make fleets` lists all presets and what each needs.
+
+## The older pair: two HUMBLE sims (`demos/fleet.sim_two_humble.yaml`, `fleet.sim_one.yaml`)
+Robot a is the `humble` robot above (8001). Robot b is a second humble house, started in kcare_sim with
+`make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003` (8002 is jazzy's default port, so b uses 8003; the first setup of 2026-11-21 used 8002).
+The tables and results below are from that setup (2026-11-21; domains 77/78 and port 8002 for B were its values then).
+
+## What runs (2026-11-21 setup)
 | | robot A | robot B |
 |---|---|---|
 | container | `kcare_sim_humble` (existing, not touched) | `kcare_sim_b` (new, same image `kcare-sim:humble`) |
@@ -29,7 +44,7 @@ curl -s localhost:8002/runs
 curl -s -X POST localhost:8002/skill/mobile_pose -H 'Content-Type: application/json' -d '{}'   # {"pose":[x,y,rz]} in the map
 ```
 Stop both: the two `stop` commands above (the container `kcare_sim_b` can then stay; `docker stop kcare_sim_b` is also fine). Container B is created with
-`make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8002` (the old `KCARE_SIM_ROS_DOMAIN=78 make mujoco-container ...` and `kcare_sim/docs/two_robots.md` no longer exist; this is the planned interface of kcare_sim, being implemented in parallel: since kcare_sim ros-run). kcare_sim's own default ports are now 8001 for humble and 8002 for jazzy, so a humble second sim on 8002 needs `PORT=8002` only while no jazzy sim runs. `restart: unless-stopped` is set on B: it comes back with docker, the house inside does NOT (start it again).
+`make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003` (the old `KCARE_SIM_ROS_DOMAIN=78 make mujoco-container ...` and `kcare_sim/docs/two_robots.md` no longer exist; this is the planned interface of kcare_sim, being implemented in parallel: since kcare_sim ros-run). kcare_sim's own default ports are 8001 for humble and 8002 for jazzy, so the second humble sim uses 8003 (the commands above with `PORT=8002` and the curl checks on :8002 are from the first setup: use 8003 for B now). `restart: unless-stopped` is set on B: it comes back with docker, the house inside does NOT (start it again).
 
 ## LLM
 Site `sim_house` connection `ollama` (type llm, active): `http://127.0.0.1:11434`, model `qwen3-vl:8b-instruct`, num_ctx 8192 (`OLLAMA_NUM_CTX=8192` set by run_house.sh). Planner options (planner_d1.json) use the model `hl-understand-p3-s700` for understanding. Ollama also on 192.168.0.6:11434 (same four models: `qwen3-vl:30b-a3b-instruct`, `hl-understand-p3-s700`, `qwen3-vl:8b-instruct`, `qwen3-vl:8b`). Checked: `curl localhost:11434/api/tags` answers from inside `kcare_sim_humble` and `kcare_sim_b` (host network). End to end on B: `WS /ws/agent` prompt "go to the sofa" -> plan `move::sofa@living room` in 4 s -> executed, `done success` (26 s). Both robots share ONE Ollama: the model loads into the GPU (about 4.4 GB) on the first call and leaves after the idle time.

@@ -1,24 +1,27 @@
-# DRAFT for the two simulated kcare robots (see sim_setup.md). Two SEPARATE MuJoCo houses with the same layout.
-source: "owner, 2026-11-21; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json"
+# needs: two kcare_sim MuJoCo houses, one per ROS 2 release: in kcare_sim `make run ROS_DISTRO=humble` (port 8001) and `make run ROS_DISTRO=jazzy` (port 8002)
+# The two ROS RELEASES of kcare_sim (its defaults: container kcare_sim_<release>, own ROS domain, own world). See sim_setup.md.
+source: "kcare_sim ROS release defaults of 2026-12-02 (humble 8001, jazzy 8002); ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json"
 robots:
-  - id: a
-    url: http://127.0.0.1:8001      # container kcare_sim_humble, ROS domain 77 (its actuation is stuck, see sim_setup.md)
+  - id: humble
+    url: http://127.0.0.1:8001      # kcare_sim: make run ROS_DISTRO=humble (container kcare_sim_humble)
     real: false
-  - id: b
-    url: http://127.0.0.1:8002      # container kcare_sim_b, ROS domain 78, host id sim_b
+    start_hint: "in kcare_sim: make run ROS_DISTRO=humble"
+  - id: jazzy
+    url: http://127.0.0.1:8002      # kcare_sim: make run ROS_DISTRO=jazzy (container kcare_sim_jazzy)
     real: false
-places:                             # logical place -> ENV key of each robot (identical layout in both containers)
-  living_sofa:     {a: "sofa@living room",          b: "sofa@living room"}
-  living_side:     {a: "side table@living room",    b: "side table@living room"}
-  study_desk:      {a: "desk@study room",           b: "desk@study room"}
-  kitchen_drawer:  {a: "drawer@kitchen",            b: "drawer@kitchen"}
-  kitchen_counter: {a: "counter@kitchen",           b: "counter@kitchen"}
-  kitchen_shelf:   {a: "shelf@kitchen",             b: "shelf@kitchen"}
-  dining_table:    {a: "dining table@kitchen",      b: "dining table@kitchen"}
-  laundry_washer:  {a: "washer@laundry room",       b: "washer@laundry room"}
-  bedroom_chest:   {a: "chest@bedroom",             b: "chest@bedroom"}
-  bedroom_stool:   {a: "stool@bedroom",             b: "stool@bedroom"}
-  restroom_shelf:  {a: "shelf@restroom",            b: "shelf@restroom"}
+    start_hint: "in kcare_sim: make run ROS_DISTRO=jazzy"
+places:                             # logical place -> ENV key of each robot (identical layout in both houses)
+  living_sofa:     {humble: "sofa@living room",          jazzy: "sofa@living room"}
+  living_side:     {humble: "side table@living room",    jazzy: "side table@living room"}
+  study_desk:      {humble: "desk@study room",           jazzy: "desk@study room"}
+  kitchen_drawer:  {humble: "drawer@kitchen",            jazzy: "drawer@kitchen"}
+  kitchen_counter: {humble: "counter@kitchen",           jazzy: "counter@kitchen"}
+  kitchen_shelf:   {humble: "shelf@kitchen",             jazzy: "shelf@kitchen"}
+  dining_table:    {humble: "dining table@kitchen",      jazzy: "dining table@kitchen"}
+  laundry_washer:  {humble: "washer@laundry room",       jazzy: "washer@laundry room"}
+  bedroom_chest:   {humble: "chest@bedroom",             jazzy: "chest@bedroom"}
+  bedroom_stool:   {humble: "stool@bedroom",             jazzy: "stool@bedroom"}
+  restroom_shelf:  {humble: "shelf@restroom",            jazzy: "shelf@restroom"}
 exclusive: [kitchen_counter, dining_table, kitchen_drawer, study_desk]
 policy:
   on_fail: continue_independent

@@ -1,9 +1,11 @@
-# the same, ONE robot (b), for the comparison
+# needs: one HUMBLE kcare_sim house, the second one of the two-humble demo: in kcare_sim `make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003`
+# the same, ONE robot (b), for the comparison with fleet.sim_two_humble.yaml (8002 is jazzy's default port, so b is on 8003)
 source: owner, 2026-11-21; ENV keys read from kcare_sim/sim/kcare_sim_configs/locations/sim_house/skill_configs_override.json
 robots:
 - id: b
-  url: http://127.0.0.1:8002
+  url: http://127.0.0.1:8003
   real: false
+  start_hint: 'in kcare_sim: make run SIM=mujoco ROS_DISTRO=humble KCARE_SIM_CONTAINER=kcare_sim_b ROS_ID=78 PORT=8003'
 places:
   living_sofa:
     b: sofa@living room

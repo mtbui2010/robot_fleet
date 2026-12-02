@@ -1,5 +1,5 @@
 """Run the demo tasks through the fleet manager (in process) against the robots of a fleet yaml; write results JSON.
-usage: python demos/run_demo.py --config demos/fleet.sim.yaml --out demos/results/two.json [--tasks t01,t02] [--stop-test]
+usage: python demos/run_demo.py --config demos/fleet.sim_two_humble.yaml --out demos/results/two.json [--tasks t01,t02] [--stop-test]
 A goal counts as done when the robot says so (its own claim), not checked against the simulator."""
 import argparse, asyncio, json, time
 from robot_fleet.config import load
