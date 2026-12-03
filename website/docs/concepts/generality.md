@@ -57,7 +57,7 @@ Two demo files declare two different kinds of robot. The manager code is the sam
 | File | Robots | ENV keys look like | Source of the keys |
 |---|---|---|---|
 | `demos/fleet.symbolic.yaml` | two `symbolic_robot` home servers, ports 8011 and 8012 | `armchair@living`, `counter@kitchen` | The file's `source`: the house layout `senior_flat` of symbolic_robot. |
-| `demos/fleet.sim.yaml` | two simulated kcare robots (MuJoCo houses), ports 8001 and 8002 | `sofa@living room`, `drawer@kitchen` | The file's `source`: the `sim_house` config of kcare_sim. |
+| `demos/fleet.sim.yaml` | two simulated kcare robots (MuJoCo houses), ports 8001 and 8002 | `sofa@living room`, `drawer@kitchen` | The file's `source`: the `sim_house` config of the simulator. The simulator was the repo `kcare_sim` when the file was written; it is now the `sim/` part of `kcare_robot`. The file itself still says `kcare_sim` and ports 8001 and 8002 (not updated to the current port plan; not run here). |
 
 Both files set `real: false` for every robot. Both use `approval: auto`, which the loader allows only for non-real robots.
 

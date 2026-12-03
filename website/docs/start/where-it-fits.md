@@ -1,11 +1,11 @@
 # Where robot_fleet fits
 
 !!! abstract "In this page"
-    - robot_fleet is in the **PEOPLE** block of the four-block map.
+    - robot_fleet is in the **PEOPLE** block of the shared map.
     - It decides who does which goal and when. It never moves a robot.
     - Seven boxes show the inside. Six design points show what is special, each with a file and line.
 
-Full map of all ten repos: [the common map](https://mtbui2010.github.io/robot_agent/start/map/).
+Full map of the repos (PEOPLE, BRAIN, ROBOT REPOS, BODY, WORLD): [the common map](https://mtbui2010.github.io/robot_agent/start/map/).
 
 ## What it is, for a new reader
 
@@ -13,9 +13,9 @@ robot_fleet is one small service (port 8100 by default) that sits above several 
 
 It does **not** plan motions, run a camera, or talk to a robot's hardware. Each robot is a separate `robot_agent` process, and that process decides how to do its goal.
 
-The four blocks are PEOPLE (robotapp, robot_fleet), CORE (robot_agent, embodiplan), ROBOTS and AI SERVERS. robot_fleet talks to the CORE block only, one `robot_agent` per robot.
+The map has five blocks: PEOPLE (robotapp, robot_fleet, robot_teleop), BRAIN (robot_agent, embodiplan, and the AI servers), ROBOT REPOS (kcare_robot, aiworker_robot, symbolic_robot), BODY (robot_body) and WORLD (the real robot over ROS 2, or a simulator). robot_fleet talks to the BRAIN block only, one `robot_agent` per robot.
 
-SOURCE: `CLAUDE.md` (first paragraph) and `docs/SPEC.md`. The block names come from the common map.
+SOURCE: `CLAUDE.md` (first paragraph) and `docs/SPEC.md`. The block names come from the common map (checked against the framework notes of 2026-12-03).
 
 ## Inside the repo
 

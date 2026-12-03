@@ -73,7 +73,7 @@ SOURCE: the examples in `docs/API.md`. A call to approve in any other state retu
 | Demo | Needs | Notes |
 |---|---|---|
 | `demos/fleet.symbolic.yaml` and `demos/symbolic_setup.md` | two `symbolic_robot` home servers on ports 8011 and 8012 | Symbolic worlds. No ROS, no physics. |
-| `demos/fleet.sim.yaml` and `demos/sim_setup.md` | two simulated kcare houses in containers, ports 8001 and 8002 | The config comment says the actuation of robot a was stuck (see `sim_setup.md`). |
+| `demos/fleet.sim.yaml` and `demos/sim_setup.md` | two simulated kcare houses in containers, ports 8001 and 8002 as written in the file. The simulator it names, `kcare_sim`, is now the `sim/` part of `kcare_robot`, so the commands in `sim_setup.md` are out of date (not checked against the new `kcare_robot`). | The config comment says the actuation of robot a was stuck (see `sim_setup.md`). |
 | `demos/dialogue.py` | an in-process manager with fake or real robots | Plays a scripted person. SOURCE: `docs/dialogue.md` says it was "not run on real or simulated robots yet". |
 
 ## Tests
