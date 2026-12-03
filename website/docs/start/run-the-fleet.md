@@ -20,7 +20,8 @@ No. An empty or missing `fleet.yaml` means a fleet with no robots yet. SOURCE: `
 ## Install and run
 
 ```bash
-make install            # creates .venv; robot_agent comes from ROBOT_AGENT_DIR in env.local.mk
+make install            # prepares the python env: the shared conda env `sym` (.venv only without conda)
+                        # robot_agent comes from ROBOT_AGENT_DIR (default ../robot_agent)
 make run                # no fleet.yaml: creates an empty one (no robots); add robots in the dashboard
 make run CONFIG=fleet.yaml PORT=8100   # an explicit config, as before
 make status
@@ -28,7 +29,7 @@ make logs
 make terminate          # stops only the manager that make run started on that port
 ```
 
-SOURCE: header of `Makefile`. `make run` runs `make terminate` first, so it restarts the manager it started before. It never stops a process by name.
+SOURCE: header of `Makefile`. `make run` runs `make terminate` first (unless `RESTART=0`), so it restarts the manager it started before. It then warns about robots that do not answer (`preflight`). It never stops a process by name.
 
 The Python entry point behind `make run`:
 

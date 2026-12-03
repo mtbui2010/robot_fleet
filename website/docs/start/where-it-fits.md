@@ -1,11 +1,24 @@
+---
+hide:
+  - toc
+---
+
 # Where robot_fleet fits
 
+In the body, this repo is the **many bodies** part. Think of one person who gives work to several people. Each of them has their own senses, brain and hands. robot_fleet is the one who says who does what, and when. It never moves a robot.
+
 !!! abstract "In this page"
-    - robot_fleet is in the **PEOPLE** block of the shared map.
-    - It decides who does which goal and when. It never moves a robot.
+    - robot_fleet sits one level above whole bodies. It has no block of its own in the body figure.
+    - It decides who does which goal and when. Each robot decides how.
     - Seven boxes show the inside. Six design points show what is special, each with a file and line.
 
-Full map of the repos (PEOPLE, BRAIN, ROBOT REPOS, BODY, WORLD): [the common map](https://mtbui2010.github.io/robot_agent/start/map/).
+## The body, and the fleet above it
+
+The figure shows **one** robot. robot_fleet stands outside it and talks to the Brain (`robot_agent`) of each robot. Click a block to read about it on the central page: [The robot as a body](https://mtbui2010.github.io/robot_agent/start/body/). The part about this repo is [Many bodies](https://mtbui2010.github.io/robot_agent/start/body/#fleet).
+
+<figure style="overflow-x:auto"><svg class="fd" role="img" aria-label="The robot as a body" width="770" height="233.2" viewBox="0 0 770 233.2"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><text class="hd" x="10" y="20">SENSES</text><text class="hd" x="166" y="20">BRAIN</text><text class="hd" x="330" y="20">NERVES</text><text class="hd" x="488" y="20">SKILLS</text><text class="hd" x="646" y="20">BODY</text><path class="edge" d="M122,68.0 C144.0,68.0 144.0,68.0 166,68.0" marker-end="url(#arr)"/><rect class="lbg" x="128.6" y="59.0" width="30.8" height="16" rx="3"/><text class="lab" x="144.0" y="71.0" text-anchor="middle">asks</text><path class="edge" d="M226.0,97.5 L226.0,154.2" marker-end="url(#arr)"/><rect class="lbg" x="202.2" y="116.85" width="55.6" height="16" rx="3"/><text class="lab" x="230.0" y="128.85" text-anchor="middle">consults</text><path class="edge" d="M286,68.0 C308.0,68.0 308.0,68.0 330,68.0" marker-end="url(#arr)"/><rect class="lbg" x="286.4" y="59.0" width="43.2" height="16" rx="3"/><text class="lab" x="308.0" y="71.0" text-anchor="middle">orders</text><path class="edge" d="M444,68.0 C466.0,68.0 466.0,68.0 488,68.0" marker-end="url(#arr)"/><rect class="lbg" x="447.5" y="59.0" width="37.0" height="16" rx="3"/><text class="lab" x="466.0" y="71.0" text-anchor="middle">calls</text><path class="edge" d="M545.0,97.5 L545.0,161.7" marker-end="url(#arr)"/><rect class="lbg" x="533.6" y="120.6" width="30.8" height="16" rx="3"/><text class="lab" x="549.0" y="132.6" text-anchor="middle">uses</text><path class="edge dash" d="M602,68.0 C624.0,68.0 624.0,68.0 646,68.0" marker-end="url(#arr)"/><rect class="lbg" x="611.7" y="59.0" width="24.6" height="16" rx="3"/><text class="lab" x="624.0" y="71.0" text-anchor="middle">sim</text><path class="edge" d="M703.0,97.5 L703.0,161.7" marker-end="url(#arr)"/><rect class="lbg" x="694.7" y="120.6" width="24.6" height="16" rx="3"/><text class="lab" x="707.0" y="132.6" text-anchor="middle">has</text><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#senses"><title>Senses, voice: details</title><rect class="nb " x="10" y="38.5" width="112" height="59" rx="6"/><text class="t" x="66.0" y="57.5" text-anchor="middle">Senses, voice</text><text class="s" x="66.0" y="72.5" text-anchor="middle">robotapp</text><text class="s" x="66.0" y="87.5" text-anchor="middle">talks to people</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#brain"><title>Brain: details</title><rect class="nb " x="166" y="38.5" width="120" height="59" rx="6"/><text class="t" x="226.0" y="57.5" text-anchor="middle">Brain</text><text class="s" x="226.0" y="72.5" text-anchor="middle">robot_agent</text><text class="s" x="226.0" y="87.5" text-anchor="middle">commands</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#understanding"><title>Understanding: details</title><rect class="nb " x="166" y="154.2" width="120" height="74" rx="6"/><text class="t" x="226.0" y="173.2" text-anchor="middle">Understanding</text><text class="s" x="226.0" y="188.2" text-anchor="middle">embodiplan</text><text class="s" x="226.0" y="203.2" text-anchor="middle">vision, language,</text><text class="s" x="226.0" y="218.2" text-anchor="middle">speech servers</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#nerves"><title>Nerves: details</title><rect class="nb " x="330" y="38.5" width="114" height="59" rx="6"/><text class="t" x="387.0" y="57.5" text-anchor="middle">Nerves</text><text class="s" x="387.0" y="72.5" text-anchor="middle">robot_agent</text><text class="s" x="387.0" y="87.5" text-anchor="middle">bus, connections</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#skills"><title>Skills: details</title><rect class="nb " x="488" y="38.5" width="114" height="59" rx="6"/><text class="t" x="545.0" y="57.5" text-anchor="middle">Skills</text><text class="s" x="545.0" y="72.5" text-anchor="middle">kcare_robot</text><text class="s" x="545.0" y="87.5" text-anchor="middle">aiworker_robot</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#vla"><title>VLA skill: details</title><rect class="nb " x="488" y="161.7" width="114" height="59" rx="6"/><text class="t" x="545.0" y="180.7" text-anchor="middle">VLA skill</text><text class="s" x="545.0" y="195.7" text-anchor="middle">vlaserve</text><text class="s" x="545.0" y="210.7" text-anchor="middle">practised motion</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#body"><title>Body frame: details</title><rect class="nb " x="646" y="38.5" width="114" height="59" rx="6"/><text class="t" x="703.0" y="57.5" text-anchor="middle">Body frame</text><text class="s" x="703.0" y="72.5" text-anchor="middle">robot_body</text><text class="s" x="703.0" y="87.5" text-anchor="middle">limits, reflexes</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#eyes"><title>Eyes: details</title><rect class="nb " x="646" y="161.7" width="114" height="59" rx="6"/><text class="t" x="703.0" y="180.7" text-anchor="middle">Eyes</text><text class="s" x="703.0" y="195.7" text-anchor="middle">cameras and</text><text class="s" x="703.0" y="210.7" text-anchor="middle">sensors</text></a></svg></figure>
+
+The fleet commands each robot in the [autonomous mode](https://mtbui2010.github.io/robot_agent/start/body/#mode-auto): it sends goals with the planner name `sage` (`robot_fleet/spoke.py:18`). Without that name the robot would take its older open-loop path and run the prompt as it is (`spoke.py:16-17`).
 
 ## What it is, for a new reader
 
@@ -13,9 +26,7 @@ robot_fleet is one small service (port 8100 by default) that sits above several 
 
 It does **not** plan motions, run a camera, or talk to a robot's hardware. Each robot is a separate `robot_agent` process, and that process decides how to do its goal.
 
-The map has five blocks: PEOPLE (robotapp, robot_fleet, robot_teleop), BRAIN (robot_agent, embodiplan, and the AI servers), ROBOT REPOS (kcare_robot, aiworker_robot, symbolic_robot), BODY (robot_body) and WORLD (the real robot over ROS 2, or a simulator). robot_fleet talks to the BRAIN block only, one `robot_agent` per robot.
-
-SOURCE: `CLAUDE.md` (first paragraph) and `docs/SPEC.md`. The block names come from the common map (checked against the framework notes of 2026-12-03).
+SOURCE: `CLAUDE.md` (first paragraph) and `docs/SPEC.md`.
 
 ## Inside the repo
 
@@ -32,7 +43,7 @@ flowchart TB
 
 SOURCE: routes in `robot_fleet/api.py:106-165` and `robot_fleet/api_edit.py:63-80`; paths in `robot_fleet/spoke.py:37`, `:67`, `:91`; default port in `robot_fleet/__main__.py`. The seven boxes group the modules listed on [Architecture](architecture.md).
 
-**Who calls it, whom it calls.** The robotapp Fleet tab calls it at `http://localhost:8100` (`robotapp/docs/architecture.md:36-37`; the editor code is `robotapp/frontend/components/FleetEditor.tsx:9-10`). It calls each robot's `robot_agent` over HTTP and WebSocket (`robot_fleet/spoke.py:1`).
+**Who calls it, whom it calls.** The robotapp Fleet tab calls it at `http://localhost:8100` (`robotapp/docs/architecture.md:36-37`; the default URL is in `robotapp/frontend/lib/fleet.ts:15`). It calls each robot's `robot_agent` over HTTP and WebSocket (`robot_fleet/spoke.py:1`).
 
 ## What is special about the design
 

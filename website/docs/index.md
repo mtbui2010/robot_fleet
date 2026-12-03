@@ -11,6 +11,8 @@ You give the fleet a request in words, for example "put the cup on the table and
 
 The manager contains no robot, place, object or language. These are declared in one file, `fleet.yaml`. This is the main idea of the project. The same manager code drives a symbolic robot, a simulated kcare robot, and any other robot that offers the documented robot_agent interface.
 
+In the [robot as a body](https://mtbui2010.github.io/robot_agent/start/body/), this repo is the **many bodies** part: it shares work among several whole robots. See [Where robot_fleet fits](start/where-it-fits.md).
+
 ```mermaid
 flowchart LR
   P["person or dashboard"] -- "REST + WebSocket" --> M["robot_fleet<br/>manager"]

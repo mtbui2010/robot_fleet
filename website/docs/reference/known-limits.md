@@ -47,7 +47,7 @@ SOURCE: `docs/fleet_seams.md` (robot_agent).
 
 ## Packaging
 
-SOURCE: `docs/CHANGELOG.md`, 2026-11-23. `compat/*.json` still needed to be added to the package data of `pyproject.toml` for a non-editable install. Whether it was added since: not verified.
+SOURCE: `docs/CHANGELOG.md`, 2026-11-23, and `pyproject.toml`. The package data lists only `voice_packs/*.json`, so `compat/*.json` is not in it. This matters for a non-editable install. Such an install was not tried.
 
 ## Docs that were not checked
 

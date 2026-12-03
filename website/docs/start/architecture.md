@@ -34,6 +34,7 @@ SOURCE: module list of `robot_fleet/` and `docs/SPEC.md` sections 4 to 6b. Line 
 | `registry.py`, `spoke.py`, `ports.py` | One spoke per robot. `Spoke` is a Python protocol. | edge |
 | `orchestrator.py` | The loop that ties the parts together. | edge |
 | `voice.py`, `readback.py`, `narrator.py`, `voice_packs/` | The fleet's sentences. Wording is data. | mostly |
+| `preflight.py` | Warns about robots of the config that do not answer. It never blocks the start. | edge |
 | `api.py`, `api_edit.py`, `events.py` | HTTP and WebSocket for the dashboard; runtime fleet editing. | edge |
 | `fakes.py` | `FakeSpoke`, a robot with no sockets, for tests. | test aid |
 
@@ -71,4 +72,4 @@ Notes on the steps:
 
 ## What the manager imports from robot_agent
 
-The rule is: only `robot_agent.contract`. MEASURED by the author of this page: a search for `import` lines naming `robot_agent` in `robot_fleet/*.py` found none in this checkout. The manager reaches robots over the network, not through Python imports. The rule is **not** checked by a test that this page knows of (not verified).
+The rule is: only `robot_agent.contract`. MEASURED by the author of this page: a search for `import` lines naming `robot_agent` in `robot_fleet/*.py` found none in this checkout. The manager reaches robots over the network, not through Python imports. `make lint` checks the rule with `tools/lint_arch.py`, and `tests/test_lint_arch.py` tests that checker. `make ci` runs lint and tests. Neither was run for this page.

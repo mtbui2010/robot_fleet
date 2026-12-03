@@ -3,7 +3,7 @@ site_description: A fleet manager that knows no robot by name. Robots, places, z
 site_url: https://mtbui2010.github.io/robot_fleet/
 repo_url: https://github.com/mtbui2010/robot_fleet
 repo_name: mtbui2010/robot_fleet
-edit_uri: edit/master/website/docs/
+edit_uri: edit/main/website/docs/
 copyright: robot_fleet documentation
 
 theme:
@@ -58,6 +58,7 @@ markdown_extensions:
 
 extra_css:
   - assets/extra.css
+  - assets/fixed-diagram.css
 
 # The two concept pages dialogue-and-llm-bt.md and assigning-work.md are written
 # by another author. Until they exist, `mkdocs build --strict` warns about them.

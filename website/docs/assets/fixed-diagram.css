@@ -1,0 +1,21 @@
+/* Block diagrams: Material colour tokens, then the stylesheet of the block-diagram skill. */
+:root{--node:var(--md-default-bg-color);--mute:var(--md-default-fg-color--light);--fg:var(--md-default-fg-color);--accent:var(--md-accent-fg-color);--warn:#b26a00;--card:var(--md-code-bg-color)}
+svg.fd{display:block;max-width:none;font-family:Inter,system-ui,sans-serif}
+svg.fd .nb{fill:var(--node);stroke:var(--mute);stroke-width:1.2}
+svg.fd .nb.new{stroke:var(--accent);stroke-width:2}
+svg.fd .nb.stop{stroke:var(--warn);stroke-width:2}
+svg.fd .t{font-size:13px;font-weight:600;fill:var(--fg)}
+svg.fd .s{font-size:12px;fill:var(--mute)}
+svg.fd .hd{font-size:11px;letter-spacing:.06em;fill:var(--mute)}
+svg.fd .edge{fill:none;stroke:var(--mute);stroke-width:1.3}
+svg.fd .edge.dash{stroke-dasharray:5 4}
+svg.fd .ah{fill:var(--mute)}
+svg.fd .lbg{fill:var(--card)}
+svg.fd .lab{font-size:11px;fill:var(--fg)}
+svg.fd .blk{cursor:pointer}
+svg.fd .blk:hover .nb,svg.fd .blk:focus .nb{stroke:var(--accent);stroke-width:2.4}
+svg.fd .cb{fill:var(--card);stroke:var(--mute);stroke-width:1}
+svg.fd .cb:hover{stroke:var(--accent)}
+svg.fd .ct{font-size:11px;font-weight:700;fill:var(--mute)}
+/* tokens to define in the page: --node --mute --fg --accent --warn --card */
+
